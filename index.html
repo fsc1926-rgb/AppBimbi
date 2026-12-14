@@ -73,15 +73,46 @@
         }
         @keyframes floatBubble {
             0% { transform: translateY(0px) scale(1); }
-            50% { transform: translateY(-18px) scale(1.05); }
+            50% { transform: translateY(-16px) scale(1.05); }
             100% { transform: translateY(0px) scale(1); }
         }
+        @keyframes twinkleStar {
+            0%, 100% { opacity: 0.55; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+        @keyframes rippleOut {
+            0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0.9; }
+            100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+        }
+
         .animate-breathe { animation: breatheGentle 3.4s ease-in-out infinite; }
         .animate-shake { animation: shake 0.4s ease-in-out; }
         .animate-wiggle { animation: wigglePeek 1.1s ease-in-out infinite; }
         .animate-fade-in { animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .animate-float-bubble { animation: floatBubble 2.8s ease-in-out infinite; }
+        .animate-twinkle { animation: twinkleStar 3s ease-in-out infinite; }
 
+        .syl-chip {
+            display: inline-block;
+            padding: 0.15rem 0.45rem;
+            border-radius: 0.6rem;
+            transition: transform 0.2s, background-color 0.2s, color 0.2s;
+        }
+        .syl-active {
+            background-color: #F4D35E;
+            color: #2B2D42;
+            transform: scale(1.22);
+            box-shadow: 0 2px 8px rgba(244, 211, 94, 0.7);
+        }
+        .star-ripple {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            border-radius: 9999px;
+            border: 3px solid rgba(253, 224, 71, 0.8);
+            pointer-events: none;
+            animation: rippleOut 0.9s ease-out forwards;
+        }
         .confetti-piece {
             position: fixed;
             width: 12px;
@@ -95,6 +126,7 @@
             width: 100%; height: 100%;
         }
         .flipped-180 { transform: rotate(180deg); }
+        #drawingCanvas { touch-action: none; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
@@ -120,25 +152,32 @@
                         </h1>
                         <span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-amber-300">1-4 ANNI</span>
                     </div>
-                    <p class="text-xs text-slate-500 font-semibold hidden sm:block">Parole, Cucù, Bolle, Piano & Figurine per crescere insieme</p>
+                    <p class="text-xs text-slate-500 font-semibold hidden sm:block">Parole, Giochi, Lavagna, Piano & Carillon Nanna</p>
                 </div>
             </div>
-            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                <button id="installAppBtn" onclick="installApp()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs shadow-sm flex items-center gap-1 transition">
-                    <span>📲</span> <span>Installa</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <button id="installAppBtn" onclick="installApp()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs shadow-sm flex items-center gap-1 transition">
+                    <span>📲</span> <span class="hidden sm:inline">Installa</span>
                 </button>
-                <button onclick="openStickerAlbum()" class="bg-pink-500 hover:bg-pink-600 text-white font-extrabold px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs shadow-sm flex items-center gap-1 transition">
-                    <span>🌟</span> <span>Figurine (<span id="headerStickerCount">0</span>)</span>
+                <button onclick="openDrawingModal()" class="bg-orange-500 hover:bg-orange-600 text-white font-extrabold px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs shadow-sm flex items-center gap-1 transition">
+                    <span>🎨</span> <span>Lavagna</span>
                 </button>
-                <button onclick="openPianoModal()" class="bg-purple-600 hover:bg-purple-700 text-white font-extrabold px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs shadow-sm flex items-center gap-1 transition">
+                <button onclick="openPianoModal()" class="bg-purple-600 hover:bg-purple-700 text-white font-extrabold px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs shadow-sm flex items-center gap-1 transition">
                     <span>🎹</span> <span>Piano</span>
                 </button>
-                <button onclick="openParentModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs shadow-sm flex items-center gap-1 transition">
-                    <span>⚙️</span> <span>Genitori</span>
+                <button onclick="openCarillonModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs shadow-sm flex items-center gap-1 transition">
+                    <span>✨</span> <span>Nanna</span>
+                </button>
+                <button onclick="openStickerAlbum()" class="bg-pink-500 hover:bg-pink-600 text-white font-extrabold px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs shadow-sm flex items-center gap-1 transition">
+                    <span>🌟</span> <span>(<span id="headerStickerCount">0</span>)</span>
+                </button>
+                <button onclick="openParentModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs shadow-sm flex items-center gap-1 transition">
+                    <span>⚙️</span> <span class="hidden sm:inline">Genitori</span>
                 </button>
             </div>
         </div>
     </header>
+
     <!-- MAIN -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 py-3 sm:px-6 sm:py-5 pb-12">
         <!-- BARRA EVOLUTIVA ETÀ + BILINGUE + NOTTE -->
@@ -178,11 +217,11 @@
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
                 <button onclick="setAppMode('games')" id="btn_games" class="text-left p-2 sm:p-3 rounded-xl sm:rounded-2xl border-2 transition-all flex items-center gap-2 sm:gap-3 bg-[#F4D35E] text-[#2B2D42] border-[#F4D35E]">
                     <span class="text-lg sm:text-2xl bg-white/40 p-1.5 sm:p-2 rounded-lg sm:rounded-xl shrink-0">🎈</span>
-                    <div class="min-w-0"><div class="font-extrabold text-xs sm:text-sm truncate">Sala Giochi</div><div id="modeSub_games" class="text-[10px] sm:text-[11px] opacity-90 truncate">4 Giochi diversi</div></div>
+                    <div class="min-w-0"><div class="font-extrabold text-xs sm:text-sm truncate">Sala Giochi</div><div class="text-[10px] sm:text-[11px] opacity-90 truncate">6 Giochi diversi</div></div>
                 </button>
                 <button onclick="setAppMode('interactive')" id="btn_interactive" class="text-left p-2 sm:p-3 rounded-xl sm:rounded-2xl border-2 transition-all flex items-center gap-2 sm:gap-3 bg-[#FFFDF7] text-[#2B2D42] border-[#E8E2D5]">
                     <span class="text-lg sm:text-2xl bg-[#84A98C]/20 p-1.5 sm:p-2 rounded-lg sm:rounded-xl shrink-0">👆</span>
-                    <div class="min-w-0"><div class="font-extrabold text-xs sm:text-sm truncate">Tocca & Parla</div><div id="modeSub_interactive" class="text-[10px] sm:text-[11px] text-slate-500 truncate">Parole & Versi</div></div>
+                    <div class="min-w-0"><div class="font-extrabold text-xs sm:text-sm truncate">Tocca & Parla</div><div class="text-[10px] sm:text-[11px] text-slate-500 truncate">Sillabe illuminate</div></div>
                 </button>
                 <button onclick="setAppMode('tv')" id="btn_tv" class="text-left p-2 sm:p-3 rounded-xl sm:rounded-2xl border-2 transition-all flex items-center gap-2 sm:gap-3 bg-[#FFFDF7] text-[#2B2D42] border-[#E8E2D5]">
                     <span class="text-lg sm:text-2xl bg-[#E07A5F]/20 p-1.5 sm:p-2 rounded-lg sm:rounded-xl shrink-0">📺</span>
@@ -198,6 +237,53 @@
         <!-- GRIGLIA EPISODI -->
         <div id="episodesGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"></div>
     </main>
+    <!-- MODALE LAVAGNA MAGICA (DISEGNO CON LE DITA) -->
+    <div id="drawingModal" class="fixed inset-0 z-50 bg-[#1D202F] hidden flex-col justify-between p-3 sm:p-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="bg-white/95 px-3 py-1.5 rounded-2xl flex items-center gap-2 shadow">
+                <span class="text-xl">🎨</span>
+                <span class="font-display font-bold text-sm sm:text-base text-[#2B2D42]">Lavagna Magica</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="clearDrawingCanvas()" class="bg-[#F4D35E] active:scale-95 text-[#2B2D42] font-extrabold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow">🧹 Pulisci</button>
+                <button onclick="closeDrawingModal()" class="bg-[#E07A5F] active:scale-95 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow">✖ Esci</button>
+            </div>
+        </div>
+        <div class="flex-1 bg-[#FFFDF7] rounded-3xl overflow-hidden border-4 border-[#F4D35E] shadow-2xl relative">
+            <canvas id="drawingCanvas" class="w-full h-full block"></canvas>
+        </div>
+        <div class="flex items-center justify-center gap-2 sm:gap-3 pt-3 pb-1 flex-wrap">
+            <button onclick="setBrushColor('rainbow')" id="brush_rainbow" class="w-11 h-11 rounded-full bg-gradient-to-tr from-pink-500 via-yellow-400 to-cyan-400 border-4 border-white shadow-lg ring-4 ring-amber-300 flex items-center justify-center text-lg">🌈</button>
+            <button onclick="setBrushColor('#E07A5F')" id="brush_red" class="w-10 h-10 rounded-full bg-[#E07A5F] border-4 border-white shadow"></button>
+            <button onclick="setBrushColor('#F4D35E')" id="brush_yellow" class="w-10 h-10 rounded-full bg-[#F4D35E] border-4 border-white shadow"></button>
+            <button onclick="setBrushColor('#84A98C')" id="brush_green" class="w-10 h-10 rounded-full bg-[#84A98C] border-4 border-white shadow"></button>
+            <button onclick="setBrushColor('#38BDF8')" id="brush_blue" class="w-10 h-10 rounded-full bg-[#38BDF8] border-4 border-white shadow"></button>
+            <button onclick="setBrushColor('#A855F7')" id="brush_purple" class="w-10 h-10 rounded-full bg-[#A855F7] border-4 border-white shadow"></button>
+        </div>
+    </div>
+
+    <!-- MODALE CARILLON NANNA (CIELO STELLATO RILASSANTE) -->
+    <div id="carillonModal" class="fixed inset-0 z-50 bg-gradient-to-b from-[#0F172A] via-[#1E1B4B] to-[#312E81] hidden flex-col justify-between p-4 overflow-hidden">
+        <div class="relative z-20 flex items-center justify-between gap-2">
+            <div class="bg-white/15 backdrop-blur-md text-amber-100 px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-extrabold border border-white/20">
+                🌙 Carillon della Nanna
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="carillonAutoBtn" onclick="toggleAutoLullaby()" class="bg-amber-400/90 text-[#1E1B4B] font-extrabold px-3.5 py-2 rounded-xl text-xs shadow">🎵 Melodia: OFF</button>
+                <button onclick="closeCarillonModal()" class="bg-white/20 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs">✖ Esci</button>
+            </div>
+        </div>
+        <div id="carillonSky" onclick="tapCarillonSky(event)" class="relative flex-1 w-full overflow-hidden">
+            <button onclick="tapMoonCarillon(event)" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-8xl sm:text-9xl animate-breathe drop-shadow-[0_0_30px_rgba(253,224,71,0.55)] active:scale-110 transition">🌙</button>
+            <button onclick="tapStarCarillon(event, 0)" class="absolute top-[16%] left-[18%] text-4xl sm:text-5xl animate-twinkle active:scale-125 transition">⭐</button>
+            <button onclick="tapStarCarillon(event, 1)" style="animation-delay:0.6s" class="absolute top-[20%] right-[16%] text-5xl sm:text-6xl animate-twinkle active:scale-125 transition">🌟</button>
+            <button onclick="tapStarCarillon(event, 2)" style="animation-delay:1.1s" class="absolute bottom-[24%] left-[15%] text-5xl animate-twinkle active:scale-125 transition">✨</button>
+            <button onclick="tapStarCarillon(event, 3)" style="animation-delay:1.6s" class="absolute bottom-[20%] right-[18%] text-4xl sm:text-5xl animate-twinkle active:scale-125 transition">⭐</button>
+            <button onclick="tapStarCarillon(event, 4)" style="animation-delay:0.3s" class="absolute top-[42%] left-[10%] text-3xl sm:text-4xl animate-twinkle active:scale-125 transition">☁️</button>
+            <button onclick="tapStarCarillon(event, 5)" style="animation-delay:0.9s" class="absolute top-[44%] right-[10%] text-3xl sm:text-4xl animate-twinkle active:scale-125 transition">☁️</button>
+        </div>
+        <p class="relative z-20 text-center text-amber-100/75 text-xs font-bold pb-2">Tocca la luna e le stelline per suonare la ninna nanna...</p>
+    </div>
 
     <!-- MODALE ALBUM FIGURINE -->
     <div id="stickerAlbumModal" class="fixed inset-0 z-50 bg-[#2B2D42]/80 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4">
@@ -207,7 +293,7 @@
                 <span class="text-3xl sm:text-4xl">🌟</span>
                 <div>
                     <h2 class="font-display text-xl sm:text-2xl font-bold text-[#2B2D42]">Album delle Figurine</h2>
-                    <p class="text-xs text-slate-600 font-semibold">Ogni 5 giochi indovinati ricevi un Pacco Regalo 🎁 con una figurina parlante!</p>
+                    <p class="text-xs text-slate-600 font-semibold">Ogni 5 giochi indovinati ricevi un Pacco Regalo 🎁!</p>
                 </div>
             </div>
             <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-3 mb-4 flex items-center justify-between">
@@ -255,19 +341,15 @@
         </div>
     </div>
 
-    <!-- MODALE CONFERMA USCITA (Al posto del vecchio blocco fastidioso) -->
+    <!-- MODALE CONFERMA USCITA -->
     <div id="exitConfirmModal" class="fixed inset-0 z-[80] bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl border-4 border-[#E07A5F] animate-fade-in">
             <div class="text-4xl mb-2">👋</div>
             <h3 class="font-display text-xl font-bold text-[#2B2D42] mb-2">Vuoi uscire?</h3>
             <p class="text-xs text-slate-500 font-semibold mb-5">Tornerai alla schermata principale di BimbiParla TV.</p>
             <div class="flex flex-col gap-2.5">
-                <button onclick="cancelExitPlayer()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-2xl text-sm shadow-md">
-                    ▶ Resta e continua
-                </button>
-                <button onclick="confirmExitPlayer()" class="w-full bg-slate-100 hover:bg-red-100 text-red-600 font-extrabold py-2.5 rounded-2xl text-xs border border-slate-200">
-                    ✖ Sì, esci ora
-                </button>
+                <button onclick="cancelExitPlayer()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-2xl text-sm shadow-md">▶ Resta e continua</button>
+                <button onclick="confirmExitPlayer()" class="w-full bg-slate-100 hover:bg-red-100 text-red-600 font-extrabold py-2.5 rounded-2xl text-xs border border-slate-200">✖ Sì, esci ora</button>
             </div>
         </div>
     </div>
@@ -278,7 +360,6 @@
             <button onclick="document.getElementById('parentSettingsModal').classList.add('hidden')" class="absolute top-4 right-4 text-2xl text-slate-400 hover:text-[#E07A5F] z-10">✖</button>
             <h2 class="font-display text-xl sm:text-2xl font-bold text-[#2B2D42] mb-4">⚙️ Area Genitori</h2>
 
-            <!-- 1. PROGRESSI -->
             <div class="bg-sky-50 p-4 rounded-2xl border-2 border-sky-200 mb-4">
                 <div class="flex items-center justify-between mb-2">
                     <h3 class="font-bold text-sky-900 text-sm">📊 Progressi della Bimba</h3>
@@ -292,7 +373,6 @@
                 <div id="topWordsContainer" class="text-xs text-slate-600 font-semibold bg-white/80 p-2 rounded-xl border border-sky-100">Parole preferite: <em>Inizia a giocare!</em></div>
             </div>
 
-            <!-- 2. FOTO DI CASA -->
             <div class="bg-rose-50 p-4 rounded-2xl border-2 border-rose-200 mb-4">
                 <h3 class="font-bold text-rose-800 mb-1 text-sm">📸 Scheda con Foto di Casa</h3>
                 <p class="text-xs text-slate-600 mb-2">Aggiungi Mamma, Papà, Nonni o il cane nell'Album di Famiglia.</p>
@@ -315,7 +395,6 @@
                 <div id="familyCardsList" class="mt-2 space-y-1.5 max-h-32 overflow-y-auto pt-2 border-t border-rose-200"></div>
             </div>
 
-            <!-- 3. YOUTUBE -->
             <div class="bg-gray-50 p-4 rounded-2xl border-2 border-gray-200 mb-4">
                 <h3 class="font-bold text-[#E07A5F] mb-1 text-sm">📺 Video YouTube (TV & Social)</h3>
                 <input type="text" id="ytLinkInput" placeholder="Link YouTube o Shorts..." class="w-full p-2 rounded-xl border-2 border-gray-200 mb-2 text-xs bg-white">
@@ -326,7 +405,6 @@
                 <div id="parentVideoList" class="mt-2 space-y-1.5 max-h-28 overflow-y-auto pt-2 border-t border-gray-200"></div>
             </div>
 
-            <!-- 4. VOCI PREMIO -->
             <div class="bg-emerald-50 p-4 rounded-2xl border-2 border-emerald-200 mb-4">
                 <h3 class="font-bold text-emerald-800 mb-1 text-sm">🎙️ Voci Premio (Mamma, Papà...)</h3>
                 <input type="text" id="voiceLabelInput" placeholder="Chi parla? (es. Mamma: Brava!)" class="w-full p-2 rounded-xl border-2 border-emerald-200 mb-2 text-xs bg-white">
@@ -337,7 +415,6 @@
                 <div id="recordedVoicesList" class="mt-2 space-y-1.5 max-h-28 overflow-y-auto pt-2 border-t border-emerald-200"></div>
             </div>
 
-            <!-- 5. TIMER & IMPOSTAZIONI -->
             <div class="bg-indigo-50 p-4 rounded-2xl border-2 border-indigo-200 mb-4 space-y-2.5">
                 <h3 class="font-bold text-indigo-800 text-sm">🌙 Timer Nanna, Specchio & Sblocchi</h3>
                 <div class="flex gap-2">
@@ -355,7 +432,6 @@
                 </div>
             </div>
 
-            <!-- 6. BACKUP -->
             <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-200">
                 <h3 class="font-bold text-amber-800 mb-2 text-sm">🔄 Esporta / Importa Backup</h3>
                 <div class="grid grid-cols-2 gap-2">
@@ -382,35 +458,36 @@
             <button onclick="document.getElementById('iosInstallModal').classList.add('hidden')" class="w-full bg-[#E07A5F] text-white font-extrabold py-2.5 rounded-xl text-sm">Ho capito!</button>
         </div>
     </div>
-    <!-- PLAYER FULLSCREEN PULITO (ZERO BLOCCO FASTIDIOSO, TOCCO 100% FUNZIONANTE) -->
+<!-- INIZIO BLOCCO 3 -->
+    <!-- PLAYER FULLSCREEN -->
     <div id="playerOverlay" class="fixed inset-0 z-50 bg-[#1D202F] hidden flex-col justify-between overflow-hidden">
         <div id="blueLightOverlay" class="fixed inset-0 pointer-events-none z-40 bg-amber-500/25 mix-blend-multiply hidden"></div>
 
         <div id="playerViewportWrapper" class="relative w-full h-full flex flex-col justify-between overflow-hidden">
-            <!-- BARRA SUPERIORE PLAYER -->
             <div class="relative z-30 flex items-center justify-between px-3 pt-3 pb-1 gap-2">
                 <div class="bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl flex items-center gap-2 shadow">
                     <span id="playerEpIcon" class="text-lg sm:text-xl">🐮</span>
-                    <h3 id="playerEpTitle" class="font-bold text-[#2B2D42] text-xs sm:text-sm truncate max-w-[160px] sm:max-w-xs">Titolo</h3>
+                    <h3 id="playerEpTitle" class="font-bold text-[#2B2D42] text-xs sm:text-sm truncate max-w-[150px] sm:max-w-xs">Titolo</h3>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button onclick="toggleFlip180()" class="bg-white/15 hover:bg-white/25 text-white px-2.5 py-2 rounded-xl text-xs font-bold backdrop-blur-sm" title="Gira 180°">🙃</button>
-                    <button onclick="toggleMagicMirror()" class="bg-white/15 hover:bg-white/25 text-white px-2.5 py-2 rounded-xl text-xs font-bold backdrop-blur-sm" title="Specchio">🪞</button>
+                    <button onclick="toggleFlip180()" class="bg-white/15 hover:bg-white/25 text-white px-2.5 py-2 rounded-xl text-xs font-bold" title="Gira 180°">🙃</button>
+                    <button onclick="toggleMagicMirror()" class="bg-white/15 hover:bg-white/25 text-white px-2.5 py-2 rounded-xl text-xs font-bold" title="Specchio">🪞</button>
                     <button onclick="requestExitPlayer()" class="bg-[#E07A5F] hover:bg-[#d0694e] text-white px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-md flex items-center gap-1">
                         <span>✖</span> <span>Esci</span>
                     </button>
                 </div>
             </div>
 
-            <!-- SELETTORE TIPO DI GIOCO (Visibile solo in Sala Giochi) -->
-            <div id="gameTypeBar" class="hidden relative z-30 flex items-center justify-center gap-1.5 px-3 py-1 flex-wrap">
-                <button onclick="setGameType('quiz')" id="gtype_quiz" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#F4D35E] text-[#2B2D42] shadow">👆 Trova</button>
-                <button onclick="setGameType('peekaboo')" id="gtype_peekaboo" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/15 text-white">🙈 Cucù</button>
-                <button onclick="setGameType('bubbles')" id="gtype_bubbles" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/15 text-white">🫧 Bolle</button>
-                <button onclick="setGameType('memory')" id="gtype_memory" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/15 text-white">🃏 Memory</button>
+            <!-- SELETTORE 6 GIOCHI (Visibile solo in Sala Giochi) -->
+            <div id="gameTypeBar" class="hidden relative z-30 flex items-center justify-center gap-1.5 px-2 py-1 flex-wrap">
+                <button onclick="setGameType('quiz')" id="gtype_quiz" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-[#F4D35E] text-[#2B2D42] shadow">👆 Trova</button>
+                <button onclick="setGameType('peekaboo')" id="gtype_peekaboo" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-white/15 text-white">🙈 Cucù</button>
+                <button onclick="setGameType('bubbles')" id="gtype_bubbles" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-white/15 text-white">🫧 Bolle</button>
+                <button onclick="setGameType('pappa')" id="gtype_pappa" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-white/15 text-white">🍎 Pappa</button>
+                <button onclick="setGameType('sound')" id="gtype_sound" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-white/15 text-white">🔊 Versi</button>
+                <button onclick="setGameType('memory')" id="gtype_memory" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-white/15 text-white">🃏 Memory</button>
             </div>
 
-            <!-- SPECCHIO MAGICO LOGOPEDICO -->
             <div id="magicMirrorWidget" class="hidden fixed top-16 left-3 z-40 flex flex-col items-center pointer-events-none">
                 <div class="relative w-20 h-20 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-[#F4D35E] shadow-2xl bg-slate-800">
                     <video id="magicMirrorVideo" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
@@ -418,25 +495,23 @@
                 <span class="bg-[#F4D35E] text-[#2B2D42] text-[10px] font-extrabold px-2 py-0.5 rounded-full -mt-2 shadow">Ripeti!</span>
             </div>
 
-            <!-- AREA PRINCIPALE INTERATTIVA -->
             <div id="stageContainer" class="relative z-20 flex-1 w-full flex flex-col items-center justify-center px-3 pb-4 overflow-hidden">
                 <div id="interactiveStage" class="w-full max-w-4xl flex flex-col items-center justify-center text-center"></div>
                 <div id="socialFeedContainer" class="hidden absolute inset-0 z-30 overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-black"></div>
             </div>
 
-            <!-- BARRA NAVIGAZIONE SCHEDE (Solo per Tocca & Parla / TV) -->
-            <div id="slideNavBar" class="hidden relative z-30 flex items-center justify-center gap-4 pb-5 px-4">
-                <button onclick="prevSlide()" class="bg-white/20 hover:bg-white/30 active:scale-95 text-white font-extrabold px-6 py-3 rounded-2xl text-sm sm:text-base shadow">◀ Indietro</button>
-                <button onclick="triggerSlideVoice()" class="bg-[#F4D35E] active:scale-95 text-[#2B2D42] font-extrabold px-5 py-3 rounded-2xl text-sm sm:text-base shadow">🔊 Ripeti</button>
-                <button onclick="nextSlide()" class="bg-white/20 hover:bg-white/30 active:scale-95 text-white font-extrabold px-6 py-3 rounded-2xl text-sm sm:text-base shadow">Avanti ▶</button>
+            <div id="slideNavBar" class="hidden relative z-30 flex items-center justify-center gap-3 pb-5 px-4">
+                <button onclick="prevSlide()" class="bg-white/20 hover:bg-white/30 active:scale-95 text-white font-extrabold px-5 py-3 rounded-2xl text-sm shadow">◀ Indietro</button>
+                <button onclick="triggerSlideVoice()" class="bg-[#F4D35E] active:scale-95 text-[#2B2D42] font-extrabold px-5 py-3 rounded-2xl text-sm shadow">🔊 Ripeti</button>
+                <button onclick="nextSlide()" class="bg-white/20 hover:bg-white/30 active:scale-95 text-white font-extrabold px-5 py-3 rounded-2xl text-sm shadow">Avanti ▶</button>
             </div>
         </div>
     </div>
 
     <script>
-        /* STATO DELL'APP */
+        /* STATO GENERALE */
         let currentMode = 'games';
-        let currentGameType = 'quiz'; // 'quiz' | 'peekaboo' | 'bubbles' | 'memory'
+        let currentGameType = 'quiz';
         let activeEpisode = null;
         let slideIndex = 0;
         let isFlipped180 = false;
@@ -448,19 +523,18 @@
         let parentUnlockedAll = localStorage.getItem('bimbiparla_unlocked_all') === 'true';
         let pianoInstrument = 'notes';
 
-        let wakeLockSentinel = null;
-        let sleepTimer = null;
-        let blueLightPreTimer = null;
-        let sleepDurationMs = 0;
-        let tvAutoInterval = null;
-        let mediaRecorder = null;
-        let audioChunks = [];
-        let rewardAudiosList = [];
+        let wakeLockSentinel = null, sleepTimer = null, blueLightPreTimer = null, sleepDurationMs = 0, tvAutoInterval = null;
+        let syllableTimers = [];
+        let mediaRecorder = null, audioChunks = [], rewardAudiosList = [];
 
         try {
-            const savedVoices = JSON.parse(localStorage.getItem('bimbiparla_reward_audios_list') || '[]');
-            if (Array.isArray(savedVoices)) rewardAudiosList = savedVoices;
+            const sv = JSON.parse(localStorage.getItem('bimbiparla_reward_audios_list') || '[]');
+            if (Array.isArray(sv)) rewardAudiosList = sv;
         } catch (e) {}
+
+        function vibrateSoft(ms = 25) {
+            try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+        }
 
         const allStickersCatalog = [
             { id: 'st_unicorn', emoji: '🦄', name: 'Unicorno Magico', sound: 'Nitrito magico! Weee!' },
@@ -474,19 +548,18 @@
             { id: 'st_lion', emoji: '🦁', name: 'Re Leone', sound: 'Roar! Che grande coraggio!' },
             { id: 'st_icecream', emoji: '🍦', name: 'Gelato Dolce', sound: 'Gnam gnam, che bontà!' },
             { id: 'st_star', emoji: '🌟', name: 'Super Stella', sound: 'Brilli come una stellina!' },
-            { id: 'st_teddy', emoji: '🧸', name: 'Orsetto Coccole', sound: 'Un abbraccio morbido morbido!' }
+            { id: 'st_teddy', emoji: '🧸', name: 'Orsetto Coccole', sound: 'Un abbraccio morbido!' }
         ];
 
         let unlockedStickers = [];
         try {
-            const savedSt = JSON.parse(localStorage.getItem('bimbiparla_stickers') || '[]');
-            if (Array.isArray(savedSt)) unlockedStickers = savedSt;
+            const st = JSON.parse(localStorage.getItem('bimbiparla_stickers') || '[]');
+            if (Array.isArray(st)) unlockedStickers = st;
         } catch (e) {}
 
-        /* AUDIO MUSICALE DOLCE */
+        /* AUDIO MUSICALE */
         let audioCtx = null;
         const pentatonicFreqs = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
-
         function initAudioContext() {
             if (!audioCtx) {
                 const AC = window.AudioContext || window.webkitAudioContext;
@@ -494,43 +567,53 @@
             }
             if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         }
-
+        function playTone(freq, duration = 0.45, wave = 'sine', vol = 0.14) {
+            try {
+                initAudioContext();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                osc.type = wave;
+                osc.frequency.setValueAtTime(freq, now);
+                g.gain.setValueAtTime(vol, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(g); g.connect(audioCtx.destination);
+                osc.start(now); osc.stop(now + duration + 0.02);
+            } catch (e) {}
+        }
         function playGentleChime(type = 'bubble') {
             try {
                 initAudioContext();
                 if (!audioCtx) return;
                 const now = audioCtx.currentTime;
                 if (type === 'bubble') {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
                     const freq = pentatonicFreqs[Math.floor(Math.random() * pentatonicFreqs.length)];
+                    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
                     osc.type = 'sine';
                     osc.frequency.setValueAtTime(freq, now);
                     osc.frequency.exponentialRampToValueAtTime(freq * 1.35, now + 0.16);
-                    gain.gain.setValueAtTime(0.14, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    g.gain.setValueAtTime(0.14, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.connect(g); g.connect(audioCtx.destination);
                     osc.start(now); osc.stop(now + 0.32);
                 } else if (type === 'win') {
                     [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
+                        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
                         osc.type = 'triangle';
                         osc.frequency.setValueAtTime(f, now + idx * 0.08);
-                        gain.gain.setValueAtTime(0.15, now + idx * 0.08);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.38);
-                        osc.connect(gain); gain.connect(audioCtx.destination);
+                        g.gain.setValueAtTime(0.15, now + idx * 0.08);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.38);
+                        osc.connect(g); g.connect(audioCtx.destination);
                         osc.start(now + idx * 0.08); osc.stop(now + idx * 0.08 + 0.4);
                     });
                 } else if (type === 'boing') {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
+                    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
                     osc.type = 'sine';
                     osc.frequency.setValueAtTime(220, now);
                     osc.frequency.linearRampToValueAtTime(140, now + 0.24);
-                    gain.gain.setValueAtTime(0.12, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    g.gain.setValueAtTime(0.12, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                    osc.connect(g); g.connect(audioCtx.destination);
                     osc.start(now); osc.stop(now + 0.28);
                 }
             } catch (e) {}
@@ -543,7 +626,6 @@
             if (s && typeof s === 'object') childStats = Object.assign(childStats, s);
             if (!childStats.wordCounts) childStats.wordCounts = {};
         } catch (e) {}
-
         function saveChildStats() { try { localStorage.setItem('bimbiparla_child_stats', JSON.stringify(childStats)); } catch (e) {} }
         function recordWordHeard(word) {
             if (!word) return;
@@ -568,7 +650,7 @@
             if (gw) gw.innerText = childStats.gamesWon || 0;
         }
 
-        /* DATABASE EPISODI */
+        /* DATABASE EPISODI COMPLETO (CON CORPO, FRUTTA, NATURA) */
         const episodesData = [
             {
                 id: 'fattoria', icon: '🐮', title: 'La Fattoria dei Versi', color: '#84A98C', type: 'interactive', unlockWins: 0,
@@ -579,6 +661,37 @@
                     { emoji: '🐑', word: 'Pecora', en: 'Sheep', syllables: 'PE - CO - RA', sound: 'Beee!', phrase: 'La pecora ha la lana morbida', question: 'Chi fa Beee?' },
                     { emoji: '🐶', word: 'Cane', en: 'Dog', syllables: 'CA - NE', sound: 'Bau Bau!', phrase: 'Il cane scodinzola felice', question: 'Chi fa Bau Bau?' },
                     { emoji: '🐱', word: 'Gatto', en: 'Cat', syllables: 'GAT - TO', sound: 'Miao Miao!', phrase: 'Il gatto fa le fusa', question: 'Chi fa Miao Miao?' }
+                ]
+            },
+            {
+                id: 'il_mio_corpo', icon: '👃', title: 'Il Mio Corpo', color: '#FB7185', type: 'interactive', unlockWins: 0,
+                slides: [
+                    { emoji: '👀', word: 'Occhi', en: 'Eyes', syllables: 'OC - CHI', sound: 'Batti gli occhietti!', phrase: 'Con gli occhi guardo il mondo', question: 'Con cosa guardiamo?' },
+                    { emoji: '👃', word: 'Naso', en: 'Nose', syllables: 'NA - SO', sound: 'Sniff sniff! Tocca il nasino!', phrase: 'Con il naso sento i profumi', question: 'Dov\'è il tuo nasino?' },
+                    { emoji: '👄', word: 'Bocca', en: 'Mouth', syllables: 'BOC - CA', sound: 'Muah! Un bacino!', phrase: 'Con la bocca mando un bacio', question: 'Con cosa mandiamo i bacini?' },
+                    { emoji: '👂', word: 'Orecchie', en: 'Ears', syllables: 'O - REC - CHIE', sound: 'Ascolto i suoni!', phrase: 'Con le orecchie sento la musica', question: 'Con cosa ascoltiamo la musica?' },
+                    { emoji: '🖐️', word: 'Mani', en: 'Hands', syllables: 'MA - NI', sound: 'Batti le manine!', phrase: 'Le manine salutano: Ciao!', question: 'Cosa battiamo per fare festa?' },
+                    { emoji: '🦶', word: 'Piedi', en: 'Feet', syllables: 'PIE - DI', sound: 'Pum pum! Cammino!', phrase: 'I piedini corrono veloci', question: 'Con cosa camminiamo?' }
+                ]
+            },
+            {
+                id: 'frutta_merenda', icon: '🍓', title: 'Frutta e Merenda', color: '#F97316', type: 'interactive', unlockWins: 0,
+                slides: [
+                    { emoji: '🍎', word: 'Mela', en: 'Apple', syllables: 'ME - LA', sound: 'Croc croc! Mela rossa!', phrase: 'Mangio la mela croccante', question: 'Qual è la mela rossa?' },
+                    { emoji: '🍌', word: 'Banana', en: 'Banana', syllables: 'BA - NA - NA', sound: 'Gnam! Banana gialla!', phrase: 'La banana è dolce e morbida', question: 'Quale frutto è giallo e lungo?' },
+                    { emoji: '🍓', word: 'Fragola', en: 'Strawberry', syllables: 'FRA - GO - LA', sound: 'Mmm, che buona la fragola!', phrase: 'La fragola è dolce e rossa', question: 'Qual è la fragola?' },
+                    { emoji: '🍪', word: 'Biscotto', en: 'Cookie', syllables: 'BI - SCOT - TO', sound: 'Gnam gnam! Biscottino!', phrase: 'Faccio merenda con il biscotto', question: 'Qual è il biscotto?' },
+                    { emoji: '🥛', word: 'Latte', en: 'Milk', syllables: 'LAT - TE', sound: 'Glu glu! Latte buono!', phrase: 'Bevo il latte bianco', question: 'Cosa beviamo a colazione?' }
+                ]
+            },
+            {
+                id: 'natura_meteo', icon: '☀️', title: 'Natura e Meteo', color: '#0EA5E9', type: 'interactive', unlockWins: 0,
+                slides: [
+                    { emoji: '☀️', word: 'Sole', en: 'Sun', syllables: 'SO - LE', sound: 'Che bel sole caldo!', phrase: 'Il sole brilla nel cielo', question: 'Chi scalda tutto ed è giallo?' },
+                    { emoji: '🌧️', word: 'Pioggia', en: 'Rain', syllables: 'PIOG - GIA', sound: 'Plic ploc! Scende la pioggia!', phrase: 'La pioggia bagna l\'ombrello', question: 'Chi fa plic ploc dal cielo?' },
+                    { emoji: '☁️', word: 'Nuvola', en: 'Cloud', syllables: 'NU - VO - LA', sound: 'Soffice come cotone!', phrase: 'La nuvola bianca vola in alto', question: 'Chi è bianca e morbida nel cielo?' },
+                    { emoji: '🌸', word: 'Fiore', en: 'Flower', syllables: 'FIO - RE', sound: 'Sniff! Che buon profumo!', phrase: 'Il fiore cresce nel prato', question: 'Cosa ha un buon profumo nel prato?' },
+                    { emoji: '🌊', word: 'Mare', en: 'Sea', syllables: 'MA - RE', sound: 'Splash! Le onde del mare!', phrase: 'Al mare giochiamo con l\'acqua', question: 'Dove facciamo splash con le onde?' }
                 ]
             },
             {
@@ -644,7 +757,6 @@
             const sf = JSON.parse(localStorage.getItem('bimbiparla_family_cards') || '[]');
             if (Array.isArray(sf)) familyCustomCards = sf;
         } catch (e) {}
-
         function syncFamilyEpisodeInData() {
             const idx = episodesData.findIndex(e => e.id === 'album_famiglia');
             const slides = familyCustomCards.length > 0 ? familyCustomCards : [{ emoji: '👨‍👩‍👧', word: 'Famiglia', syllables: 'FA - MI - GLIA', sound: 'Mamma e Papà!' }];
@@ -657,7 +769,8 @@
             const savedYt = JSON.parse(localStorage.getItem('bimbiparla_custom_yt') || '[]');
             if (Array.isArray(savedYt)) savedYt.forEach(v => { if (v && v.ytId && !episodesData.some(e => e.id === v.id)) episodesData.push(v); });
         } catch (e) {}
-        /* SINTESI VOCALE NATURALE */
+<!-- INIZIO BLOCCO 4 -->
+        /* SINTESI VOCALE */
         let bestItalianVoice = null, bestEnglishVoice = null;
         function loadVoices() {
             if (!('speechSynthesis' in window)) return;
@@ -693,7 +806,6 @@
             }
         }
 
-        /* LIVELLO ETÀ & BILINGUISMO */
         function setChildAgeLevel(level) {
             childAgeLevel = level;
             try { localStorage.setItem('bimbiparla_age_level', String(level)); } catch (e) {}
@@ -710,8 +822,7 @@
         function toggleBilingualMode() {
             bilingualMode = !bilingualMode;
             try { localStorage.setItem('bimbiparla_bilingual', String(bilingualMode)); } catch (e) {}
-            const btn = document.getElementById('bilingualToggleBtn');
-            const lbl = document.getElementById('bilingualToggleLabel');
+            const btn = document.getElementById('bilingualToggleBtn'), lbl = document.getElementById('bilingualToggleLabel');
             if (btn && lbl) {
                 btn.className = bilingualMode
                     ? 'text-[11px] sm:text-xs font-extrabold px-2.5 py-1.5 rounded-xl border-2 border-sky-500 bg-sky-500 text-white flex items-center gap-1 shadow-sm'
@@ -773,7 +884,7 @@
                 const req = ep.unlockWins || 0;
                 if (!parentUnlockedAll && req > wins) {
                     const missing = req - wins;
-                    return `<div onclick="speakText('Vinci altri ${missing} giochi per sbloccare ${ep.title.replace(/'/g, "\\'")}!')" class="bg-slate-100 rounded-2xl p-3 sm:p-5 border-2 border-dashed border-amber-300 flex flex-col justify-between cursor-pointer">
+                    return `<div onclick="speakText('Vinci altri ${missing} giochi per sbloccare questo episodio!')" class="bg-slate-100 rounded-2xl p-3 sm:p-5 border-2 border-dashed border-amber-300 flex flex-col justify-between cursor-pointer">
                         <div><div class="flex justify-between mb-2"><span class="text-3xl p-2 rounded-xl bg-amber-100">${ep.icon}</span><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 self-start">🔒</span></div>
                         <h3 class="font-display text-sm sm:text-lg font-bold mb-1">${ep.title}</h3>
                         <p class="text-[11px] text-amber-800 font-bold mb-2">Mancano ${missing} vittorie</p></div>
@@ -789,13 +900,12 @@
             }).join('');
         }
 
-        /* APERTURA PLAYER E CONFERMA USCITA */
+        /* PLAYER & CONFERMA USCITA */
         function openEpisode(id) {
             const ep = episodesData.find(e => e.id === id);
             if (!ep) return;
-            initAudioContext();
-            activeEpisode = ep;
-            slideIndex = 0;
+            initAudioContext(); vibrateSoft(20);
+            activeEpisode = ep; slideIndex = 0;
 
             document.body.classList.add('player-open');
             document.getElementById('playerEpIcon').innerText = ep.icon;
@@ -809,38 +919,26 @@
             document.getElementById('gameTypeBar').classList.toggle('hidden', !isGame);
             document.getElementById('slideNavBar').classList.toggle('hidden', isGame || ep.type === 'youtube');
 
-            if (magicMirrorEnabled && ep.type === 'interactive') startMagicMirrorCamera();
-            else stopMagicMirrorCamera();
-
-            requestWakeLock();
-            startSleepCountdown();
-            updateGameTypeButtons();
-            renderCurrentSlide();
+            if (magicMirrorEnabled && ep.type === 'interactive') startMagicMirrorCamera(); else stopMagicMirrorCamera();
+            requestWakeLock(); startSleepCountdown(); updateGameTypeButtons(); renderCurrentSlide();
 
             if (tvAutoInterval) clearInterval(tvAutoInterval);
-            if (currentMode === 'tv' && ep.type === 'interactive') {
-                tvAutoInterval = setInterval(() => nextSlide(), 6500);
-            }
+            if (currentMode === 'tv' && ep.type === 'interactive') tvAutoInterval = setInterval(() => nextSlide(), 6500);
         }
 
-        function requestExitPlayer() {
-            document.getElementById('exitConfirmModal').classList.remove('hidden');
-        }
-        function cancelExitPlayer() {
-            document.getElementById('exitConfirmModal').classList.add('hidden');
-        }
-        function confirmExitPlayer() {
-            document.getElementById('exitConfirmModal').classList.add('hidden');
-            closePlayer();
-        }
+        function requestExitPlayer() { document.getElementById('exitConfirmModal').classList.remove('hidden'); }
+        function cancelExitPlayer() { document.getElementById('exitConfirmModal').classList.add('hidden'); }
+        function confirmExitPlayer() { document.getElementById('exitConfirmModal').classList.add('hidden'); closePlayer(); }
+
+        function clearSyllableTimers() { syllableTimers.forEach(t => clearTimeout(t)); syllableTimers = []; }
 
         function closePlayer() {
+            clearSyllableTimers();
             if (tvAutoInterval) clearInterval(tvAutoInterval);
             if (sleepTimer) clearTimeout(sleepTimer);
             if (blueLightPreTimer) clearTimeout(blueLightPreTimer);
             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-            releaseWakeLock();
-            stopMagicMirrorCamera();
+            releaseWakeLock(); stopMagicMirrorCamera();
             document.body.classList.remove('player-open');
             document.getElementById('socialFeedContainer').innerHTML = '';
             document.getElementById('interactiveStage').innerHTML = '';
@@ -848,19 +946,19 @@
             document.getElementById('playerOverlay').classList.remove('flex');
         }
 
-        /* SELETTORE 4 GIOCHI DIVERSI */
         function setGameType(type) {
+            vibrateSoft(20);
             currentGameType = type;
             updateGameTypeButtons();
             renderCurrentSlide();
         }
         function updateGameTypeButtons() {
-            ['quiz', 'peekaboo', 'bubbles', 'memory'].forEach(t => {
+            ['quiz', 'peekaboo', 'bubbles', 'pappa', 'sound', 'memory'].forEach(t => {
                 const b = document.getElementById('gtype_' + t);
                 if (!b) return;
                 b.className = t === currentGameType
-                    ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#F4D35E] text-[#2B2D42] shadow'
-                    : 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/15 text-white';
+                    ? 'px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-[#F4D35E] text-[#2B2D42] shadow'
+                    : 'px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-white/15 text-white';
             });
         }
 
@@ -869,9 +967,31 @@
             return `<div class="${sizeClass} mb-4 animate-breathe">${slide.emoji || '🌟'}</div>`;
         }
 
+        /* ANIMAZIONE SILLABE ILLUMINATE */
+        function animateSyllables(count) {
+            clearSyllableTimers();
+            for (let i = 0; i < count; i++) {
+                const tOn = setTimeout(() => {
+                    for (let j = 0; j < count; j++) {
+                        const el = document.getElementById('sylChip_' + j);
+                        if (el) el.classList.toggle('syl-active', j === i);
+                    }
+                }, i * 380);
+                syllableTimers.push(tOn);
+            }
+            const tOff = setTimeout(() => {
+                for (let j = 0; j < count; j++) {
+                    const el = document.getElementById('sylChip_' + j);
+                    if (el) el.classList.remove('syl-active');
+                }
+            }, count * 380 + 350);
+            syllableTimers.push(tOff);
+        }
+
         function renderCurrentSlide() {
             const stage = document.getElementById('interactiveStage');
             if (!activeEpisode) return;
+            clearSyllableTimers();
             stage.style.pointerEvents = 'auto';
 
             if (activeEpisode.type === 'youtube') {
@@ -886,19 +1006,22 @@
             if (currentMode === 'games') {
                 if (currentGameType === 'peekaboo') { renderPeekabooGame(slide); return; }
                 if (currentGameType === 'bubbles') { renderBubblesGame(); return; }
+                if (currentGameType === 'pappa') { renderPappaGame(); return; }
+                if (currentGameType === 'sound') { renderSoundGuessGame(slide); return; }
                 if (currentGameType === 'memory') { renderMemoryGame(); return; }
                 renderQuizGame(slide);
                 return;
             }
 
-            // MODALITÀ TOCCA & PARLA / TV
+            const sylParts = (slide.syllables || slide.word.toUpperCase()).split('-').map(s => s.trim()).filter(Boolean);
+            const sylHtml = sylParts.map((s, i) => `<span id="sylChip_${i}" class="syl-chip font-extrabold text-sm sm:text-base text-[#84A98C]">${s}</span>`).join('<span class="text-slate-300 mx-0.5">·</span>');
             const phraseHtml = (childAgeLevel >= 2 && slide.phrase) ? `<div class="mt-2 bg-amber-100 text-amber-950 font-extrabold px-4 py-1.5 rounded-2xl text-xs sm:text-base border border-amber-300">🗣️ "${slide.phrase}"</div>` : '';
             const enHtml = (bilingualMode && slide.en) ? `<div class="mt-2 bg-sky-100 text-sky-900 font-extrabold px-3 py-1 rounded-full text-xs border border-sky-300">🇬🇧 ${slide.en}</div>` : '';
 
             stage.innerHTML = `
                 <div onclick="triggerSlideVoice()" class="animate-fade-in cursor-pointer bg-white/95 rounded-3xl p-6 sm:p-9 shadow-2xl border-4 border-white max-w-md w-full flex flex-col items-center active:scale-95 transition">
                     ${renderSlideVisual(slide)}
-                    <div class="text-xs font-extrabold uppercase tracking-widest text-[#84A98C] mb-1">${slide.syllables || slide.word.toUpperCase()}</div>
+                    <div class="flex items-center justify-center flex-wrap gap-0.5 mb-1">${sylHtml}</div>
                     <h2 class="font-display text-3xl sm:text-5xl font-black text-[#2B2D42] mb-2">${slide.word}</h2>
                     <div class="bg-[#F4D35E]/40 text-[#2B2D42] font-extrabold px-5 py-1.5 rounded-full text-sm sm:text-lg">🔊 "${slide.sound || slide.word}"</div>
                     ${phraseHtml}${enHtml}
@@ -906,12 +1029,13 @@
             triggerSlideVoice();
         }
 
-        /* GIOCO 1: TROVA L'AMICO (QUIZ 3 CARTE) */
+        /* GIOCO 1: TROVA L'AMICO */
+        let currentQuizChoices = [];
         function renderQuizGame(slide) {
             const stage = document.getElementById('interactiveStage');
             let pool = activeEpisode.slides.filter((_, idx) => idx !== slideIndex);
             while (pool.length < 2) pool.push({ emoji: '🌟', word: 'Stella' });
-            const choices = [slide, ...pool.sort(() => 0.5 - Math.random()).slice(0, 2)].sort(() => 0.5 - Math.random());
+            currentQuizChoices = [slide, ...pool.sort(() => 0.5 - Math.random()).slice(0, 2)].sort(() => 0.5 - Math.random());
             const qText = (childAgeLevel >= 2 && slide.question) ? slide.question : `Dov'è ${slide.word}?`;
 
             stage.innerHTML = `
@@ -919,8 +1043,8 @@
                     <div class="text-xs font-extrabold uppercase text-amber-600 mb-1">👆 Trova l'Amico</div>
                     <h2 class="font-display text-xl sm:text-3xl font-extrabold text-[#2B2D42] mb-5">${qText}</h2>
                     <div class="grid grid-cols-3 gap-3 sm:gap-5">
-                        ${choices.map(c => `
-                            <button onclick="checkQuizAnswer(this, '${c.word.replace(/'/g, "\\'")}', '${slide.word.replace(/'/g, "\\'")}', '${(c.en || '').replace(/'/g, "\\'")}')" class="aspect-square rounded-2xl sm:rounded-3xl bg-[#FFFDF7] border-4 border-[#E8E2D5] shadow-md flex flex-col items-center justify-center p-2 active:scale-90 transition">
+                        ${currentQuizChoices.map((c, i) => `
+                            <button onclick="checkQuizAnswer(this, ${i})" class="aspect-square rounded-2xl sm:rounded-3xl bg-[#FFFDF7] border-4 border-[#E8E2D5] shadow-md flex flex-col items-center justify-center p-2 active:scale-90 transition">
                                 ${c.photoData ? `<img src="${c.photoData}" class="w-16 h-16 sm:w-24 sm:h-24 object-cover rounded-xl mb-1">` : `<span class="text-5xl sm:text-7xl mb-1">${c.emoji}</span>`}
                                 <span class="font-extrabold text-xs sm:text-base text-[#2B2D42] truncate w-full">${c.word}</span>
                             </button>`).join('')}
@@ -928,29 +1052,24 @@
                 </div>`;
             speakText(qText);
         }
-
-        function checkQuizAnswer(btn, picked, target, enWord) {
-            if (picked === target) {
-                recordGameAttempt(true, target);
-                playGentleChime('win');
-                createConfetti();
-                speakText('Bravissima! È proprio ' + target + '!', true, enWord);
+        function checkQuizAnswer(btn, choiceIdx) {
+            const picked = currentQuizChoices[choiceIdx], target = activeEpisode.slides[slideIndex];
+            if (!picked || !target) return;
+            if (picked.word === target.word) {
+                vibrateSoft(40); recordGameAttempt(true, target.word); playGentleChime('win'); createConfetti();
+                speakText('Bravissima! È proprio ' + target.word + '!', true, target.en);
                 setTimeout(() => nextSlide(), 1700);
             } else {
-                recordGameAttempt(false, target);
-                playGentleChime('boing');
-                btn.classList.add('animate-shake');
-                speakText('Riprova!');
+                vibrateSoft(15); recordGameAttempt(false, target.word); playGentleChime('boing');
+                btn.classList.add('animate-shake'); speakText('Riprova!');
                 setTimeout(() => btn.classList.remove('animate-shake'), 450);
             }
         }
 
-        /* GIOCO 2: CUCÙ! CHI SI NASCONDE? (PERFETTO A 20 MESI) */
+        /* GIOCO 2: CUCÙ! */
         function renderPeekabooGame(slide) {
             const stage = document.getElementById('interactiveStage');
-            const hidingSpot = Math.floor(Math.random() * 3);
-            const boxes = ['🌳', '🎁', '☁️'];
-
+            const hidingSpot = Math.floor(Math.random() * 3), boxes = ['🌳', '🎁', '☁️'];
             stage.innerHTML = `
                 <div class="animate-fade-in w-full max-w-xl bg-white/95 rounded-3xl p-4 sm:p-7 shadow-2xl border-4 border-[#84A98C]">
                     <div class="text-xs font-extrabold uppercase text-emerald-700 mb-1">🙈 Cucù! Chi si nasconde?</div>
@@ -965,48 +1084,37 @@
                 </div>`;
             speakText(`Cucù! Chi fa ${slide.sound || slide.word}? Tocca dove si muove!`);
         }
-
         function tapPeekaboo(idx, targetIdx) {
-            const slide = activeEpisode.slides[slideIndex];
-            const icon = document.getElementById('peekIcon_' + idx);
-            const lbl = document.getElementById('peekLbl_' + idx);
-            const box = document.getElementById('peekBox_' + idx);
+            const slide = activeEpisode.slides[slideIndex], icon = document.getElementById('peekIcon_' + idx), lbl = document.getElementById('peekLbl_' + idx), box = document.getElementById('peekBox_' + idx);
             if (!box || box.dataset.opened) return;
-
             if (idx === targetIdx) {
-                box.dataset.opened = '1';
-                box.classList.remove('animate-wiggle');
+                box.dataset.opened = '1'; box.classList.remove('animate-wiggle');
                 icon.innerHTML = slide.photoData ? `<img src="${slide.photoData}" class="w-16 h-16 rounded-xl object-cover">` : slide.emoji;
                 lbl.innerText = slide.word;
-                recordGameAttempt(true, slide.word);
-                playGentleChime('win');
-                createConfetti();
+                vibrateSoft(40); recordGameAttempt(true, slide.word); playGentleChime('win'); createConfetti();
                 speakText(`Cucù! Ecco ${slide.word}! ${slide.sound || ''}`, true, slide.en);
                 setTimeout(() => nextSlide(), 2000);
             } else {
-                playGentleChime('boing');
-                box.classList.add('animate-shake');
-                lbl.innerText = 'Vuoto!';
-                speakText('Qui non c\'è! Prova quello che si muove!');
+                vibrateSoft(15); playGentleChime('boing'); box.classList.add('animate-shake'); lbl.innerText = 'Vuoto!';
+                speakText('Qui non c\'è!');
                 setTimeout(() => box.classList.remove('animate-shake'), 450);
             }
         }
 
-        /* GIOCO 3: SCOPPIA LE BOLLE! (COORDINAZIONE OCCHIO-MANO) */
-        let bubblesRemaining = 0;
+        /* GIOCO 3: SCOPPIA LE BOLLE */
+        let bubblesRemaining = 0, currentBubbleItems = [];
         function renderBubblesGame() {
             const stage = document.getElementById('interactiveStage');
-            const items = [...activeEpisode.slides].sort(() => 0.5 - Math.random()).slice(0, 4);
-            bubblesRemaining = items.length;
+            currentBubbleItems = [...activeEpisode.slides].sort(() => 0.5 - Math.random()).slice(0, 4);
+            bubblesRemaining = currentBubbleItems.length;
             const colors = ['bg-sky-200/90 border-sky-400', 'bg-pink-200/90 border-pink-400', 'bg-amber-200/90 border-amber-400', 'bg-emerald-200/90 border-emerald-400'];
-
             stage.innerHTML = `
                 <div class="animate-fade-in w-full max-w-xl bg-gradient-to-b from-sky-100 to-indigo-100 rounded-3xl p-4 sm:p-6 shadow-2xl border-4 border-white">
                     <div class="text-xs font-extrabold uppercase text-sky-700 mb-1">🫧 Scoppia le Bolle!</div>
                     <h2 class="font-display text-xl sm:text-2xl font-extrabold text-[#2B2D42] mb-4">Tocca tutte le bolle!</h2>
                     <div class="grid grid-cols-2 gap-4 sm:gap-6 py-2">
-                        ${items.map((item, i) => `
-                            <button onclick="popBubbleItem(this, '${item.word.replace(/'/g, "\\'")}', '${(item.sound || '').replace(/'/g, "\\'")}', '${(item.en || '').replace(/'/g, "\\'")}')" style="animation-delay: ${i * 0.35}s" class="animate-float-bubble aspect-square rounded-full ${colors[i % 4]} border-4 shadow-xl flex flex-col items-center justify-center p-3 active:scale-125 transition mx-auto w-32 h-32 sm:w-40 sm:h-40">
+                        ${currentBubbleItems.map((item, i) => `
+                            <button onclick="popBubbleItem(this, ${i})" style="animation-delay: ${i * 0.35}s" class="animate-float-bubble aspect-square rounded-full ${colors[i % 4]} border-4 shadow-xl flex flex-col items-center justify-center p-3 active:scale-125 transition mx-auto w-32 h-32 sm:w-40 sm:h-40">
                                 ${item.photoData ? `<img src="${item.photoData}" class="w-16 h-16 rounded-full object-cover mb-1">` : `<span class="text-5xl sm:text-6xl mb-1">${item.emoji}</span>`}
                                 <span class="font-extrabold text-xs sm:text-sm text-[#2B2D42]">${item.word}</span>
                             </button>`).join('')}
@@ -1014,30 +1122,111 @@
                 </div>`;
             speakText('Tocca le bolle per farle scoppiare!');
         }
-
-        function popBubbleItem(btn, word, sound, enWord) {
-            if (btn.dataset.popped) return;
-            btn.dataset.popped = '1';
-            btn.style.transition = 'transform 0.25s, opacity 0.25s';
-            btn.style.transform = 'scale(1.4)';
-            btn.style.opacity = '0';
-            btn.style.pointerEvents = 'none';
-            playGentleChime('bubble');
-            recordWordHeard(word);
-            speakText(`${word}! ${sound}`, false, enWord);
+        function popBubbleItem(btn, idx) {
+            const item = currentBubbleItems[idx];
+            if (!item || btn.dataset.popped) return;
+            btn.dataset.popped = '1'; btn.style.transition = 'transform 0.25s, opacity 0.25s';
+            btn.style.transform = 'scale(1.4)'; btn.style.opacity = '0'; btn.style.pointerEvents = 'none';
+            vibrateSoft(30); playGentleChime('bubble'); recordWordHeard(item.word);
+            speakText(`${item.word}! ${item.sound || ''}`, false, item.en);
             bubblesRemaining--;
             if (bubblesRemaining <= 0) {
-                recordGameAttempt(true, word);
-                setTimeout(() => {
-                    playGentleChime('win');
-                    createConfetti();
-                    speakText('Evviva! Tutte scoppiate!', true);
-                    setTimeout(() => renderBubblesGame(), 1800);
-                }, 400);
+                recordGameAttempt(true, item.word);
+                setTimeout(() => { playGentleChime('win'); createConfetti(); speakText('Evviva! Tutte scoppiate!', true); setTimeout(() => renderBubblesGame(), 1800); }, 400);
             }
         }
 
-        /* GIOCO 4: MEMORY (2 COPPIE PER 1-2 ANNI, 3 COPPIE PER 3-4 ANNI) */
+        /* GIOCO 4: DAI LA PAPPA ALL'ANIMALE */
+        const pappaPairs = [
+            { animal: '🐰', name: 'Coniglio', food: '🥕', foodName: 'Carota' },
+            { animal: '🐶', name: 'Cane', food: '🦴', foodName: 'Osso' },
+            { animal: '🐵', name: 'Scimmia', food: '🍌', foodName: 'Banana' },
+            { animal: '🐱', name: 'Gatto', food: '🐟', foodName: 'Pesce' },
+            { animal: '🐮', name: 'Mucca', food: '🌿', foodName: 'Erba' },
+            { animal: '🐻', name: 'Orso', food: '🍯', foodName: 'Miele' }
+        ];
+        let currentPappaTarget = null, currentPappaFoods = [];
+        function renderPappaGame() {
+            const stage = document.getElementById('interactiveStage');
+            currentPappaTarget = pappaPairs[Math.floor(Math.random() * pappaPairs.length)];
+            const others = pappaPairs.filter(p => p.name !== currentPappaTarget.name).sort(() => 0.5 - Math.random()).slice(0, 2);
+            currentPappaFoods = [currentPappaTarget, ...others].sort(() => 0.5 - Math.random());
+
+            stage.innerHTML = `
+                <div class="animate-fade-in w-full max-w-xl bg-white/95 rounded-3xl p-4 sm:p-6 shadow-2xl border-4 border-orange-300">
+                    <div class="text-xs font-extrabold uppercase text-orange-600 mb-1">🍎 Dai la Pappa!</div>
+                    <div id="pappaAnimalWrap" class="text-7xl sm:text-8xl my-2 animate-breathe">${currentPappaTarget.animal}</div>
+                    <h2 class="font-display text-lg sm:text-2xl font-extrabold text-[#2B2D42] mb-4">Cosa mangia ${currentPappaTarget.name}?</h2>
+                    <div class="grid grid-cols-3 gap-3 sm:gap-5">
+                        ${currentPappaFoods.map((f, i) => `
+                            <button onclick="checkPappaAnswer(this, ${i})" class="aspect-square rounded-2xl bg-orange-50 border-4 border-orange-200 shadow-md flex flex-col items-center justify-center p-2 active:scale-90 transition">
+                                <span class="text-5xl sm:text-6xl mb-1">${f.food}</span>
+                                <span class="font-extrabold text-xs sm:text-sm text-[#2B2D42]">${f.foodName}</span>
+                            </button>`).join('')}
+                    </div>
+                </div>`;
+            speakText(`${currentPappaTarget.name} ha fame! Tocca ${currentPappaTarget.foodName}!`);
+        }
+        function checkPappaAnswer(btn, idx) {
+            const picked = currentPappaFoods[idx];
+            if (!picked || !currentPappaTarget) return;
+            if (picked.foodName === currentPappaTarget.foodName) {
+                vibrateSoft(40); recordGameAttempt(true, currentPappaTarget.foodName); playGentleChime('win'); createConfetti();
+                const aw = document.getElementById('pappaAnimalWrap');
+                if (aw) aw.innerText = '😋';
+                speakText(`Gnam gnam! Che buona la ${currentPappaTarget.foodName}! Bravissima!`, true);
+                setTimeout(() => renderPappaGame(), 2000);
+            } else {
+                vibrateSoft(15); recordGameAttempt(false, currentPappaTarget.foodName); playGentleChime('boing');
+                btn.classList.add('animate-shake'); speakText('Oh no, riprova!');
+                setTimeout(() => btn.classList.remove('animate-shake'), 450);
+            }
+        }
+
+        /* GIOCO 5: INDOVINA SOLO DAL VERSO */
+        let currentSoundChoices = [], currentSoundTarget = null;
+        function renderSoundGuessGame(slide) {
+            const stage = document.getElementById('interactiveStage');
+            let pool = activeEpisode.slides.filter((_, idx) => idx !== slideIndex);
+            if (pool.length < 2) pool = episodesData.find(e => e.id === 'fattoria').slides.filter(s => s.word !== slide.word);
+            currentSoundTarget = slide;
+            currentSoundChoices = [slide, ...pool.sort(() => 0.5 - Math.random()).slice(0, 2)].sort(() => 0.5 - Math.random());
+
+            stage.innerHTML = `
+                <div class="animate-fade-in w-full max-w-xl bg-white/95 rounded-3xl p-4 sm:p-6 shadow-2xl border-4 border-purple-300">
+                    <div class="text-xs font-extrabold uppercase text-purple-600 mb-2">🔊 Ascolta e Indovina</div>
+                    <button onclick="replayTargetSound()" class="mb-4 bg-purple-600 active:scale-95 text-white font-extrabold px-6 py-3 rounded-2xl text-base sm:text-lg shadow-lg animate-breathe inline-flex items-center gap-2">
+                        <span>🔊</span> <span>Ascolta il suono!</span>
+                    </button>
+                    <div class="grid grid-cols-3 gap-3 sm:gap-5">
+                        ${currentSoundChoices.map((c, i) => `
+                            <button onclick="checkSoundGuess(this, ${i})" class="aspect-square rounded-2xl bg-purple-50 border-4 border-purple-200 shadow-md flex flex-col items-center justify-center p-2 active:scale-90 transition">
+                                ${c.photoData ? `<img src="${c.photoData}" class="w-16 h-16 object-cover rounded-xl mb-1">` : `<span class="text-5xl sm:text-7xl">${c.emoji}</span>`}
+                            </button>`).join('')}
+                    </div>
+                </div>`;
+            replayTargetSound();
+        }
+        function replayTargetSound() {
+            if (!currentSoundTarget) return;
+            vibrateSoft(20);
+            speakText(currentSoundTarget.sound || currentSoundTarget.word);
+        }
+        function checkSoundGuess(btn, idx) {
+            const picked = currentSoundChoices[idx];
+            if (!picked || !currentSoundTarget) return;
+            if (picked.word === currentSoundTarget.word) {
+                vibrateSoft(40); recordGameAttempt(true, currentSoundTarget.word); playGentleChime('win'); createConfetti();
+                speakText(`Bravissima! È ${currentSoundTarget.word}!`, true, currentSoundTarget.en);
+                setTimeout(() => nextSlide(), 1800);
+            } else {
+                vibrateSoft(15); recordGameAttempt(false, currentSoundTarget.word); playGentleChime('boing');
+                btn.classList.add('animate-shake'); speakText('Ascolta bene e riprova!');
+                setTimeout(() => btn.classList.remove('animate-shake'), 450);
+            }
+        }
+
+        /* GIOCO 6: MEMORY */
         let memoryDeck = [], memoryFirst = null, memoryLock = false, memoryMatches = 0, memoryTotalPairs = 2;
         function renderMemoryGame() {
             const stage = document.getElementById('interactiveStage');
@@ -1062,7 +1251,6 @@
                 </div>`;
             speakText('Trova le coppie uguali!');
         }
-
         function flipMemoryCard(idx) {
             if (memoryLock) return;
             const c = memoryDeck[idx];
@@ -1071,8 +1259,7 @@
             btn.className = 'aspect-square rounded-2xl bg-[#FFFDF7] text-[#2B2D42] border-4 border-[#F4D35E] shadow-md flex flex-col items-center justify-center p-2';
             ic.innerHTML = c.photoData ? `<img src="${c.photoData}" class="w-12 h-12 rounded-lg object-cover">` : c.emoji;
             lb.classList.remove('hidden');
-            playGentleChime('bubble');
-            speakText(c.word, false, c.en);
+            vibrateSoft(20); playGentleChime('bubble'); speakText(c.word, false, c.en);
 
             if (!memoryFirst) { memoryFirst = { idx, c }; return; }
             memoryLock = true;
@@ -1080,8 +1267,7 @@
                 c.matched = true; memoryFirst.c.matched = true;
                 memoryFirst = null; memoryLock = false; memoryMatches++;
                 if (memoryMatches >= memoryTotalPairs) {
-                    recordGameAttempt(true, c.word);
-                    playGentleChime('win'); createConfetti();
+                    vibrateSoft(50); recordGameAttempt(true, c.word); playGentleChime('win'); createConfetti();
                     speakText('Bravissima! Tutte le coppie!', true);
                     setTimeout(() => renderMemoryGame(), 2000);
                 }
@@ -1103,7 +1289,9 @@
             if (!activeEpisode || activeEpisode.type !== 'interactive') return;
             const slide = activeEpisode.slides[slideIndex];
             if (!slide) return;
-            recordWordHeard(slide.word);
+            vibrateSoft(20); recordWordHeard(slide.word);
+            const sylCount = (slide.syllables || slide.word).split('-').filter(Boolean).length;
+            animateSyllables(sylCount);
             if (slide.audioData) { new Audio(slide.audioData).play().catch(() => speakText(slide.word)); return; }
             const txt = (childAgeLevel >= 2 && slide.phrase) ? `${slide.word}. ${slide.phrase}` : `${slide.word}. ${slide.sound || ''}`;
             speakText(txt, false, slide.en);
@@ -1117,12 +1305,133 @@
             for (let i = 0; i < 30; i++) {
                 const c = document.createElement('div');
                 c.className = 'confetti-piece rounded-full';
-                c.style.left = Math.random() * 100 + 'vw';
-                c.style.top = '-20px';
+                c.style.left = Math.random() * 100 + 'vw'; c.style.top = '-20px';
                 c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
                 c.style.animationDuration = (Math.random() * 1.4 + 1.1) + 's';
                 document.body.appendChild(c);
                 setTimeout(() => c.remove(), 2600);
+            }
+        }
+<!-- INIZIO BLOCCO 5 -->
+        /* LAVAGNA MAGICA (DISEGNO CON LE DITA) */
+        let drawCtx = null, isDrawing = false, brushColor = 'rainbow', rainbowHue = 0, lastDrawChime = 0;
+        function openDrawingModal() {
+            vibrateSoft(20);
+            const modal = document.getElementById('drawingModal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            document.body.classList.add('player-open');
+            requestAnimationFrame(() => initDrawingCanvas());
+            speakText('Disegna con le dita!');
+        }
+        function closeDrawingModal() {
+            const modal = document.getElementById('drawingModal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+            document.body.classList.remove('player-open');
+        }
+        function initDrawingCanvas() {
+            const canvas = document.getElementById('drawingCanvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width; canvas.height = rect.height;
+            drawCtx = canvas.getContext('2d');
+            drawCtx.lineCap = 'round'; drawCtx.lineJoin = 'round'; drawCtx.lineWidth = 14;
+            if (!canvas.dataset.bound) {
+                canvas.dataset.bound = '1';
+                canvas.addEventListener('pointerdown', e => {
+                    isDrawing = true; initAudioContext();
+                    const r = canvas.getBoundingClientRect();
+                    drawCtx.beginPath(); drawCtx.moveTo(e.clientX - r.left, e.clientY - r.top);
+                    drawDot(e.clientX - r.left, e.clientY - r.top);
+                });
+                canvas.addEventListener('pointermove', e => {
+                    if (!isDrawing) return;
+                    const r = canvas.getBoundingClientRect();
+                    const x = e.clientX - r.left, y = e.clientY - r.top;
+                    if (brushColor === 'rainbow') { rainbowHue = (rainbowHue + 5) % 360; drawCtx.strokeStyle = `hsl(${rainbowHue}, 88%, 58%)`; }
+                    else drawCtx.strokeStyle = brushColor;
+                    drawCtx.lineTo(x, y); drawCtx.stroke(); drawCtx.beginPath(); drawCtx.moveTo(x, y);
+                    const now = Date.now();
+                    if (now - lastDrawChime > 150) { playGentleChime('bubble'); lastDrawChime = now; }
+                });
+                const stopDraw = () => { isDrawing = false; };
+                canvas.addEventListener('pointerup', stopDraw);
+                canvas.addEventListener('pointercancel', stopDraw);
+            }
+        }
+        function drawDot(x, y) {
+            if (!drawCtx) return;
+            drawCtx.fillStyle = brushColor === 'rainbow' ? `hsl(${rainbowHue}, 88%, 58%)` : brushColor;
+            drawCtx.beginPath(); drawCtx.arc(x, y, 7, 0, Math.PI * 2); drawCtx.fill();
+            playGentleChime('bubble'); vibrateSoft(15);
+        }
+        function setBrushColor(c) {
+            brushColor = c; vibrateSoft(15);
+            const map = { rainbow: 'brush_rainbow', '#E07A5F': 'brush_red', '#F4D35E': 'brush_yellow', '#84A98C': 'brush_green', '#38BDF8': 'brush_blue', '#A855F7': 'brush_purple' };
+            Object.values(map).forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('ring-4', 'ring-amber-300'); });
+            const active = document.getElementById(map[c]); if (active) active.classList.add('ring-4', 'ring-amber-300');
+        }
+        function clearDrawingCanvas() {
+            const c = document.getElementById('drawingCanvas');
+            if (c && drawCtx) drawCtx.clearRect(0, 0, c.width, c.height);
+            vibrateSoft(25); playGentleChime('boing');
+        }
+
+        /* CARILLON NANNA */
+        let carillonInterval = null, lullabyStep = 0;
+        const lullabyNotes = [261.63, 261.63, 392.00, 392.00, 440.00, 440.00, 392.00, 349.23, 349.23, 329.63, 329.63, 293.66, 293.66, 261.63];
+        function openCarillonModal() {
+            vibrateSoft(20);
+            const m = document.getElementById('carillonModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            document.body.classList.add('player-open');
+            requestWakeLock();
+        }
+        function closeCarillonModal() {
+            if (carillonInterval) { clearInterval(carillonInterval); carillonInterval = null; }
+            const btn = document.getElementById('carillonAutoBtn');
+            if (btn) btn.innerText = '🎵 Melodia: OFF';
+            const m = document.getElementById('carillonModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+            document.body.classList.remove('player-open');
+            releaseWakeLock();
+        }
+        function spawnStarRipple(x, y) {
+            const sky = document.getElementById('carillonSky');
+            if (!sky) return;
+            const r = sky.getBoundingClientRect();
+            const d = document.createElement('div');
+            d.className = 'star-ripple';
+            d.style.left = (x - r.left) + 'px'; d.style.top = (y - r.top) + 'px';
+            sky.appendChild(d);
+            setTimeout(() => d.remove(), 950);
+        }
+        function tapCarillonSky(e) {
+            if (e.target.id !== 'carillonSky') return;
+            spawnStarRipple(e.clientX, e.clientY);
+            playTone(pentatonicFreqs[Math.floor(Math.random() * 5)], 0.9, 'sine', 0.1);
+        }
+        function tapMoonCarillon(e) {
+            e.stopPropagation(); vibrateSoft(20); spawnStarRipple(e.clientX, e.clientY);
+            playTone(261.63, 1.2, 'sine', 0.12);
+            speakText('Buonanotte, sogni d\'oro!');
+        }
+        function tapStarCarillon(e, idx) {
+            e.stopPropagation(); vibrateSoft(15); spawnStarRipple(e.clientX, e.clientY);
+            const freqs = [329.63, 392.00, 440.00, 523.25, 293.66, 349.23];
+            playTone(freqs[idx % freqs.length], 1.1, 'sine', 0.11);
+        }
+        function toggleAutoLullaby() {
+            const btn = document.getElementById('carillonAutoBtn');
+            if (carillonInterval) {
+                clearInterval(carillonInterval); carillonInterval = null;
+                btn.innerText = '🎵 Melodia: OFF';
+            } else {
+                lullabyStep = 0; btn.innerText = '🎵 Melodia: ON';
+                playTone(lullabyNotes[0], 1.1, 'sine', 0.09);
+                carillonInterval = setInterval(() => {
+                    lullabyStep = (lullabyStep + 1) % lullabyNotes.length;
+                    playTone(lullabyNotes[lullabyStep], 1.1, 'sine', 0.09);
+                }, 900);
             }
         }
 
@@ -1156,13 +1465,16 @@
             document.getElementById('stickerCountBadge').innerText = `${unlockedStickers.length} / ${allStickersCatalog.length}`;
             const rem = 5 - ((childStats.gamesWon || 0) % 5);
             document.getElementById('stickerNextGoalText').innerText = unlockedStickers.length >= allStickersCatalog.length ? '🎉 Tutte collezionate!' : `🎁 Prossimo regalo tra ${rem} vittorie!`;
-            grid.innerHTML = allStickersCatalog.map(st => (unlockedStickers.includes(st.id) || parentUnlockedAll)
-                ? `<button onclick="playGentleChime('win');speakText('${st.name}. ${st.sound}')" class="bg-white border-2 border-pink-300 rounded-2xl p-3 flex flex-col items-center active:scale-95 transition"><span class="text-4xl mb-1 animate-breathe">${st.emoji}</span><span class="font-extrabold text-xs">${st.name}</span></button>`
+            grid.innerHTML = allStickersCatalog.map((st, idx) => (unlockedStickers.includes(st.id) || parentUnlockedAll)
+                ? `<button onclick="playStickerByIdx(${idx})" class="bg-white border-2 border-pink-300 rounded-2xl p-3 flex flex-col items-center active:scale-95 transition"><span class="text-4xl mb-1 animate-breathe">${st.emoji}</span><span class="font-extrabold text-xs">${st.name}</span></button>`
                 : `<div class="bg-slate-100 border-2 border-dashed border-slate-300 rounded-2xl p-3 flex flex-col items-center opacity-60"><span class="text-3xl mb-1 grayscale">🎁</span><span class="text-[11px] text-slate-400 font-bold">Misterioso</span></div>`
             ).join('');
             document.getElementById('stickerAlbumModal').classList.remove('hidden');
         }
-
+        function playStickerByIdx(idx) {
+            const st = allStickersCatalog[idx]; if (!st) return;
+            vibrateSoft(25); playGentleChime('win'); speakText(`${st.name}. ${st.sound}`);
+        }
         function triggerGiftBoxModal() {
             if (allStickersCatalog.every(s => unlockedStickers.includes(s.id))) return;
             document.getElementById('giftBoxInteractive').classList.remove('hidden');
@@ -1178,7 +1490,7 @@
                 unlockedStickers.push(picked.id);
                 try { localStorage.setItem('bimbiparla_stickers', JSON.stringify(unlockedStickers)); } catch (e) {}
             }
-            updateHeaderProgressBadges(); playGentleChime('win'); createConfetti();
+            vibrateSoft(50); updateHeaderProgressBadges(); playGentleChime('win'); createConfetti();
             document.getElementById('giftBoxInteractive').classList.add('hidden');
             document.getElementById('giftStickerEmoji').innerText = picked.emoji;
             document.getElementById('giftStickerName').innerText = picked.name;
@@ -1188,7 +1500,7 @@
         }
         function closeGiftBoxModal() { document.getElementById('giftBoxModal').classList.add('hidden'); renderEpisodes(); }
 
-        function openPianoModal() { document.getElementById('pianoModal').classList.remove('hidden'); }
+        function openPianoModal() { vibrateSoft(20); document.getElementById('pianoModal').classList.remove('hidden'); }
         function setPianoInstrument(inst) {
             pianoInstrument = inst;
             document.getElementById('pianoInst_notes').className = inst === 'notes' ? 'bg-purple-600 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs' : 'bg-white text-purple-800 border border-purple-200 font-extrabold px-3 py-1.5 rounded-xl text-xs';
@@ -1197,13 +1509,7 @@
         function playPianoKey(i) {
             const freqs = [261.63, 293.66, 329.63, 349.23, 392.00];
             const sounds = ['Muuu!', 'Oink Oink!', 'Miao!', 'Bau Bau!', 'Pio Pio!'];
-            initAudioContext();
-            if (audioCtx) {
-                const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-                osc.type = 'triangle'; osc.frequency.setValueAtTime(freqs[i], now);
-                g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
-                osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.52);
-            }
+            vibrateSoft(20); playTone(freqs[i], 0.5, 'triangle', 0.22);
             if (pianoInstrument === 'animals') speakText(sounds[i]);
         }
 
@@ -1247,7 +1553,7 @@
             }
         }
 
-        /* AREA GENITORI (STATS, FOTO FAMIGLIA, YOUTUBE, VOCI, BACKUP) */
+        /* AREA GENITORI */
         function openParentModal() {
             document.getElementById('parentSettingsModal').classList.remove('hidden');
             renderChildStatsUI(); renderFamilyCardsList(); renderParentVideoList(); renderRecordedVoicesList();
@@ -1359,7 +1665,7 @@
         }
 
         function exportAppBackup() {
-            const payload = { version: 4, customVideos: episodesData.filter(e => e.type === 'youtube'), rewardVoices: rewardAudiosList, familyCards: familyCustomCards, childStats, unlockedStickers, childAgeLevel, bilingualMode };
+            const payload = { version: 5, customVideos: episodesData.filter(e => e.type === 'youtube'), rewardVoices: rewardAudiosList, familyCards: familyCustomCards, childStats, unlockedStickers, childAgeLevel, bilingualMode };
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })); a.download = 'bimbiparla-backup.json'; a.click();
             const fb = document.getElementById('backupFeedback'); fb.innerText = '✅ Backup scaricato!'; fb.classList.remove('hidden');
         }
@@ -1382,7 +1688,7 @@
             r.readAsText(f);
         }
 
-        /* PWA */
+        /* PWA & AVVIO */
         let deferredPrompt = null;
         const installBtn = document.getElementById('installAppBtn');
         if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) installBtn.classList.add('hidden');
@@ -1390,7 +1696,6 @@
         async function installApp() { if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; return; } document.getElementById('iosInstallModal').classList.remove('hidden'); }
         if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 
-        /* AVVIO */
         window.addEventListener('DOMContentLoaded', () => {
             loadVoices();
             updateHeaderProgressBadges();
