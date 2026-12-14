@@ -382,250 +382,282 @@
             <button onclick="document.getElementById('iosInstallModal').classList.add('hidden')" class="w-full bg-[#E07A5F] text-white font-extrabold py-2.5 rounded-xl text-sm">Ho capito!</button>
         </div>
     </div>
-    <!-- MAIN -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 py-3 sm:px-6 sm:py-5 pb-12">
-        <!-- BARRA EVOLUTIVA ETÀ + BILINGUE + NOTTE -->
-        <section class="mb-3 sm:mb-4 bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 border-2 border-amber-200/80 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                    <span class="text-xs font-extrabold text-[#2B2D42] mr-1">🌱 Età:</span>
-                    <button onclick="setChildAgeLevel(1)" id="ageBtn_1" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition flex items-center gap-1 bg-[#E07A5F] text-white shadow-sm">
-                        <span>🐣</span> <span>1-2 Anni</span>
-                    </button>
-                    <button onclick="setChildAgeLevel(2)" id="ageBtn_2" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition flex items-center gap-1 bg-white text-[#2B2D42] border border-amber-200">
-                        <span>🦊</span> <span>2-3 Anni</span>
-                    </button>
-                    <button onclick="setChildAgeLevel(3)" id="ageBtn_3" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition flex items-center gap-1 bg-white text-[#2B2D42] border border-amber-200">
-                        <span>🦉</span> <span>3-4 Anni</span>
-                    </button>
+    <!-- PLAYER FULLSCREEN PULITO (ZERO BLOCCO FASTIDIOSO, TOCCO 100% FUNZIONANTE) -->
+    <div id="playerOverlay" class="fixed inset-0 z-50 bg-[#1D202F] hidden flex-col justify-between overflow-hidden">
+        <div id="blueLightOverlay" class="fixed inset-0 pointer-events-none z-40 bg-amber-500/25 mix-blend-multiply hidden"></div>
+
+        <div id="playerViewportWrapper" class="relative w-full h-full flex flex-col justify-between overflow-hidden">
+            <!-- BARRA SUPERIORE PLAYER -->
+            <div class="relative z-30 flex items-center justify-between px-3 pt-3 pb-1 gap-2">
+                <div class="bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl flex items-center gap-2 shadow">
+                    <span id="playerEpIcon" class="text-lg sm:text-xl">🐮</span>
+                    <h3 id="playerEpTitle" class="font-bold text-[#2B2D42] text-xs sm:text-sm truncate max-w-[160px] sm:max-w-xs">Titolo</h3>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button onclick="toggleBilingualMode()" id="bilingualToggleBtn" class="text-[11px] sm:text-xs font-extrabold px-2.5 py-1.5 rounded-xl border border-sky-300 bg-white text-sky-900 flex items-center gap-1 shadow-sm transition">
-                        <span>🇮🇹</span> <span id="bilingualToggleLabel">Solo Italiano</span>
+                    <button onclick="toggleFlip180()" class="bg-white/15 hover:bg-white/25 text-white px-2.5 py-2 rounded-xl text-xs font-bold backdrop-blur-sm" title="Gira 180°">🙃</button>
+                    <button onclick="toggleMagicMirror()" class="bg-white/15 hover:bg-white/25 text-white px-2.5 py-2 rounded-xl text-xs font-bold backdrop-blur-sm" title="Specchio">🪞</button>
+                    <button onclick="requestExitPlayer()" class="bg-[#E07A5F] hover:bg-[#d0694e] text-white px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-md flex items-center gap-1">
+                        <span>✖</span> <span>Esci</span>
                     </button>
-                    <button onclick="toggleBlueLightFilter()" id="quickNightBtn" class="text-[11px] sm:text-xs font-extrabold px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 flex items-center gap-1 transition">
-                        <span>🌙</span> <span id="quickNightLabel">Notte: OFF</span>
-                    </button>
                 </div>
             </div>
-        </section>
 
-        <!-- MODALITÀ -->
-        <section class="mb-4 sm:mb-6 bg-white rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 border-2 border-[#E8E2D5] shadow-sm">
-            <div class="flex items-center justify-between mb-2 sm:mb-3 px-1">
-                <h2 class="font-display text-sm sm:text-lg font-bold text-[#2B2D42]">Scegli la modalità:</h2>
-                <div class="text-[11px] sm:text-xs font-extrabold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full flex items-center gap-1">
-                    <span>🏆</span> <span>Vittorie: <strong id="mainGamesWonBadge">0</strong></span>
+            <!-- SELETTORE TIPO DI GIOCO (Visibile solo in Sala Giochi) -->
+            <div id="gameTypeBar" class="hidden relative z-30 flex items-center justify-center gap-1.5 px-3 py-1 flex-wrap">
+                <button onclick="setGameType('quiz')" id="gtype_quiz" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#F4D35E] text-[#2B2D42] shadow">👆 Trova</button>
+                <button onclick="setGameType('peekaboo')" id="gtype_peekaboo" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/15 text-white">🙈 Cucù</button>
+                <button onclick="setGameType('bubbles')" id="gtype_bubbles" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/15 text-white">🫧 Bolle</button>
+                <button onclick="setGameType('memory')" id="gtype_memory" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/15 text-white">🃏 Memory</button>
+            </div>
+
+            <!-- SPECCHIO MAGICO LOGOPEDICO -->
+            <div id="magicMirrorWidget" class="hidden fixed top-16 left-3 z-40 flex flex-col items-center pointer-events-none">
+                <div class="relative w-20 h-20 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-[#F4D35E] shadow-2xl bg-slate-800">
+                    <video id="magicMirrorVideo" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
                 </div>
+                <span class="bg-[#F4D35E] text-[#2B2D42] text-[10px] font-extrabold px-2 py-0.5 rounded-full -mt-2 shadow">Ripeti!</span>
             </div>
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
-                <button onclick="setAppMode('games')" id="btn_games" class="text-left p-2 sm:p-3 rounded-xl sm:rounded-2xl border-2 transition-all flex items-center gap-2 sm:gap-3 bg-[#F4D35E] text-[#2B2D42] border-[#F4D35E]">
-                    <span class="text-lg sm:text-2xl bg-white/40 p-1.5 sm:p-2 rounded-lg sm:rounded-xl shrink-0">🎈</span>
-                    <div class="min-w-0"><div class="font-extrabold text-xs sm:text-sm truncate">Sala Giochi</div><div id="modeSub_games" class="text-[10px] sm:text-[11px] opacity-90 truncate">4 Giochi diversi</div></div>
-                </button>
-                <button onclick="setAppMode('interactive')" id="btn_interactive" class="text-left p-2 sm:p-3 rounded-xl sm:rounded-2xl border-2 transition-all flex items-center gap-2 sm:gap-3 bg-[#FFFDF7] text-[#2B2D42] border-[#E8E2D5]">
-                    <span class="text-lg sm:text-2xl bg-[#84A98C]/20 p-1.5 sm:p-2 rounded-lg sm:rounded-xl shrink-0">👆</span>
-                    <div class="min-w-0"><div class="font-extrabold text-xs sm:text-sm truncate">Tocca & Parla</div><div id="modeSub_interactive" class="text-[10px] sm:text-[11px] text-slate-500 truncate">Parole & Versi</div></div>
-                </button>
-                <button onclick="setAppMode('tv')" id="btn_tv" class="text-left p-2 sm:p-3 rounded-xl sm:rounded-2xl border-2 transition-all flex items-center gap-2 sm:gap-3 bg-[#FFFDF7] text-[#2B2D42] border-[#E8E2D5]">
-                    <span class="text-lg sm:text-2xl bg-[#E07A5F]/20 p-1.5 sm:p-2 rounded-lg sm:rounded-xl shrink-0">📺</span>
-                    <div class="min-w-0"><div class="font-extrabold text-xs sm:text-sm truncate">TV Continua</div><div class="text-[10px] sm:text-[11px] text-slate-500 truncate">Scorre da sola</div></div>
-                </button>
-                <button onclick="setAppMode('social')" id="btn_social" class="text-left p-2 sm:p-3 rounded-xl sm:rounded-2xl border-2 transition-all flex items-center gap-2 sm:gap-3 bg-[#FFFDF7] text-[#2B2D42] border-[#E8E2D5]">
-                    <span class="text-lg sm:text-2xl bg-[#A8DADC]/40 p-1.5 sm:p-2 rounded-lg sm:rounded-xl shrink-0">📱</span>
-                    <div class="min-w-0"><div class="font-extrabold text-xs sm:text-sm truncate">Social Video</div><div class="text-[10px] sm:text-[11px] text-slate-500 truncate">Reels YouTube</div></div>
-                </button>
-            </div>
-        </section>
 
-        <!-- GRIGLIA EPISODI -->
-        <div id="episodesGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"></div>
-    </main>
+            <!-- AREA PRINCIPALE INTERATTIVA -->
+            <div id="stageContainer" class="relative z-20 flex-1 w-full flex flex-col items-center justify-center px-3 pb-4 overflow-hidden">
+                <div id="interactiveStage" class="w-full max-w-4xl flex flex-col items-center justify-center text-center"></div>
+                <div id="socialFeedContainer" class="hidden absolute inset-0 z-30 overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-black"></div>
+            </div>
 
-    <!-- MODALE ALBUM FIGURINE -->
-    <div id="stickerAlbumModal" class="fixed inset-0 z-50 bg-[#2B2D42]/80 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-[#FFFDF7] rounded-3xl p-4 sm:p-6 max-w-2xl w-full shadow-2xl relative max-h-[90vh] overflow-y-auto border-4 border-pink-300">
-            <button onclick="document.getElementById('stickerAlbumModal').classList.add('hidden')" class="absolute top-4 right-4 text-2xl text-slate-400 hover:text-[#E07A5F]">✖</button>
-            <div class="flex items-center gap-3 mb-2">
-                <span class="text-3xl sm:text-4xl">🌟</span>
-                <div>
-                    <h2 class="font-display text-xl sm:text-2xl font-bold text-[#2B2D42]">Album delle Figurine</h2>
-                    <p class="text-xs text-slate-600 font-semibold">Ogni 5 giochi indovinati ricevi un Pacco Regalo 🎁 con una figurina parlante!</p>
-                </div>
-            </div>
-            <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-3 mb-4 flex items-center justify-between">
-                <span class="text-xs font-extrabold text-pink-900" id="stickerNextGoalText">Prossimo regalo tra 5 vittorie!</span>
-                <span class="bg-pink-500 text-white text-xs font-black px-3 py-1 rounded-full" id="stickerCountBadge">0 / 12</span>
-            </div>
-            <div id="stickerGridContainer" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3.5"></div>
-        </div>
-    </div>
-
-    <!-- MODALE MINI-PIANOFORTE -->
-    <div id="pianoModal" class="fixed inset-0 z-50 bg-[#2B2D42]/85 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-[#FFFDF7] rounded-3xl p-4 sm:p-6 max-w-2xl w-full shadow-2xl relative border-4 border-purple-300 text-center">
-            <button onclick="document.getElementById('pianoModal').classList.add('hidden')" class="absolute top-4 right-4 text-2xl text-slate-400 hover:text-[#E07A5F]">✖</button>
-            <div class="text-3xl sm:text-4xl mb-1">🎹</div>
-            <h2 class="font-display text-xl sm:text-2xl font-bold text-[#2B2D42] mb-1">Mini-Pianoforte Magico</h2>
-            <p class="text-xs text-slate-500 font-semibold mb-4">Tocca i tasti colorati per suonare le note o gli animali!</p>
-            <div class="flex justify-center gap-2 mb-4">
-                <button onclick="setPianoInstrument('notes')" id="pianoInst_notes" class="bg-purple-600 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs">🎵 Carillon Do-Re-Mi</button>
-                <button onclick="setPianoInstrument('animals')" id="pianoInst_animals" class="bg-white text-purple-800 border border-purple-200 font-extrabold px-3 py-1.5 rounded-xl text-xs">🐮 Coro Animali</button>
-            </div>
-            <div class="grid grid-cols-5 gap-2 sm:gap-3 h-44 sm:h-56 mb-2">
-                <button onclick="playPianoKey(0)" class="rounded-2xl bg-[#E07A5F] active:scale-95 text-white shadow-lg border-b-8 border-red-800/40 flex flex-col items-center justify-end pb-4 transition"><span class="text-2xl sm:text-4xl mb-2">🐮</span><span class="font-black text-xs sm:text-base">DO</span></button>
-                <button onclick="playPianoKey(1)" class="rounded-2xl bg-[#F4A261] active:scale-95 text-white shadow-lg border-b-8 border-orange-800/40 flex flex-col items-center justify-end pb-4 transition"><span class="text-2xl sm:text-4xl mb-2">🐷</span><span class="font-black text-xs sm:text-base">RE</span></button>
-                <button onclick="playPianoKey(2)" class="rounded-2xl bg-[#F4D35E] active:scale-95 text-[#2B2D42] shadow-lg border-b-8 border-amber-600/40 flex flex-col items-center justify-end pb-4 transition"><span class="text-2xl sm:text-4xl mb-2">🐱</span><span class="font-black text-xs sm:text-base">MI</span></button>
-                <button onclick="playPianoKey(3)" class="rounded-2xl bg-[#84A98C] active:scale-95 text-white shadow-lg border-b-8 border-emerald-900/40 flex flex-col items-center justify-end pb-4 transition"><span class="text-2xl sm:text-4xl mb-2">🐶</span><span class="font-black text-xs sm:text-base">FA</span></button>
-                <button onclick="playPianoKey(4)" class="rounded-2xl bg-[#A8DADC] active:scale-95 text-[#2B2D42] shadow-lg border-b-8 border-cyan-800/40 flex flex-col items-center justify-end pb-4 transition"><span class="text-2xl sm:text-4xl mb-2">🐤</span><span class="font-black text-xs sm:text-base">SOL</span></button>
+            <!-- BARRA NAVIGAZIONE SCHEDE (Solo per Tocca & Parla / TV) -->
+            <div id="slideNavBar" class="hidden relative z-30 flex items-center justify-center gap-4 pb-5 px-4">
+                <button onclick="prevSlide()" class="bg-white/20 hover:bg-white/30 active:scale-95 text-white font-extrabold px-6 py-3 rounded-2xl text-sm sm:text-base shadow">◀ Indietro</button>
+                <button onclick="triggerSlideVoice()" class="bg-[#F4D35E] active:scale-95 text-[#2B2D42] font-extrabold px-5 py-3 rounded-2xl text-sm sm:text-base shadow">🔊 Ripeti</button>
+                <button onclick="nextSlide()" class="bg-white/20 hover:bg-white/30 active:scale-95 text-white font-extrabold px-6 py-3 rounded-2xl text-sm sm:text-base shadow">Avanti ▶</button>
             </div>
         </div>
     </div>
 
-    <!-- MODALE PACCO REGALO -->
-    <div id="giftBoxModal" class="fixed inset-0 z-[70] bg-black/75 backdrop-blur-md hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl border-4 border-[#F4D35E] animate-fade-in">
-            <div class="text-xs font-extrabold uppercase tracking-widest text-pink-600 mb-1">🎉 Traguardo Raggiunto!</div>
-            <h3 class="font-display text-2xl font-black text-[#2B2D42] mb-2">Un Pacco Regalo per Te!</h3>
-            <p id="giftBoxSubtitle" class="text-xs text-slate-600 font-semibold mb-4">Tocca il pacco regalo per scartarlo!</p>
-            <div id="giftBoxInteractive" onclick="openGiftBoxReward()" class="text-7xl sm:text-8xl my-4 cursor-pointer animate-breathe select-none">🎁</div>
-            <div id="giftBoxRevealedContent" class="hidden my-3">
-                <div id="giftStickerEmoji" class="text-7xl sm:text-8xl mb-2">🦄</div>
-                <div id="giftStickerName" class="font-display text-2xl font-black text-pink-600">Unicorno Magico</div>
-                <p class="text-xs text-slate-500 mt-1">Aggiunto al tuo Album delle Figurine!</p>
-            </div>
-            <button id="giftBoxCloseBtn" onclick="closeGiftBoxModal()" class="hidden w-full mt-4 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-2xl text-sm shadow-md">🌟 Evviva! Continua</button>
-        </div>
-    </div>
+    <script>
+        /* STATO DELL'APP */
+        let currentMode = 'games';
+        let currentGameType = 'quiz'; // 'quiz' | 'peekaboo' | 'bubbles' | 'memory'
+        let activeEpisode = null;
+        let slideIndex = 0;
+        let isFlipped180 = false;
+        let blueLightActive = false;
+        let magicMirrorEnabled = false;
+        let mirrorStream = null;
+        let childAgeLevel = parseInt(localStorage.getItem('bimbiparla_age_level') || '1', 10) || 1;
+        let bilingualMode = localStorage.getItem('bimbiparla_bilingual') === 'true';
+        let parentUnlockedAll = localStorage.getItem('bimbiparla_unlocked_all') === 'true';
+        let pianoInstrument = 'notes';
 
-    <!-- MODALE CONFERMA USCITA (Al posto del vecchio blocco fastidioso) -->
-    <div id="exitConfirmModal" class="fixed inset-0 z-[80] bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl border-4 border-[#E07A5F] animate-fade-in">
-            <div class="text-4xl mb-2">👋</div>
-            <h3 class="font-display text-xl font-bold text-[#2B2D42] mb-2">Vuoi uscire?</h3>
-            <p class="text-xs text-slate-500 font-semibold mb-5">Tornerai alla schermata principale di BimbiParla TV.</p>
-            <div class="flex flex-col gap-2.5">
-                <button onclick="cancelExitPlayer()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-2xl text-sm shadow-md">
-                    ▶ Resta e continua
-                </button>
-                <button onclick="confirmExitPlayer()" class="w-full bg-slate-100 hover:bg-red-100 text-red-600 font-extrabold py-2.5 rounded-2xl text-xs border border-slate-200">
-                    ✖ Sì, esci ora
-                </button>
-            </div>
-        </div>
-    </div>
+        let wakeLockSentinel = null;
+        let sleepTimer = null;
+        let blueLightPreTimer = null;
+        let sleepDurationMs = 0;
+        let tvAutoInterval = null;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let rewardAudiosList = [];
 
-    <!-- MODALE AREA GENITORI -->
-    <div id="parentSettingsModal" class="fixed inset-0 z-50 bg-[#2B2D42]/80 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-white rounded-3xl p-4 sm:p-6 max-w-lg w-full shadow-2xl relative max-h-[92vh] overflow-y-auto">
-            <button onclick="document.getElementById('parentSettingsModal').classList.add('hidden')" class="absolute top-4 right-4 text-2xl text-slate-400 hover:text-[#E07A5F] z-10">✖</button>
-            <h2 class="font-display text-xl sm:text-2xl font-bold text-[#2B2D42] mb-4">⚙️ Area Genitori</h2>
+        try {
+            const savedVoices = JSON.parse(localStorage.getItem('bimbiparla_reward_audios_list') || '[]');
+            if (Array.isArray(savedVoices)) rewardAudiosList = savedVoices;
+        } catch (e) {}
 
-            <!-- 1. PROGRESSI -->
-            <div class="bg-sky-50 p-4 rounded-2xl border-2 border-sky-200 mb-4">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="font-bold text-sky-900 text-sm">📊 Progressi della Bimba</h3>
-                    <button onclick="resetChildStats()" class="text-[11px] text-sky-700 underline font-bold">Azzera</button>
-                </div>
-                <div class="grid grid-cols-3 gap-2 mb-2 text-center">
-                    <div class="bg-white p-2 rounded-xl border border-sky-100"><div id="statWordsHeard" class="text-lg font-black text-[#E07A5F]">0</div><div class="text-[10px] font-bold text-slate-500">Parole</div></div>
-                    <div class="bg-white p-2 rounded-xl border border-sky-100"><div id="statGamesWon" class="text-lg font-black text-emerald-600">0</div><div class="text-[10px] font-bold text-slate-500">Vittorie</div></div>
-                    <div class="bg-white p-2 rounded-xl border border-sky-100"><div id="statAccuracy" class="text-lg font-black text-amber-600">100%</div><div class="text-[10px] font-bold text-slate-500">Precisione</div></div>
-                </div>
-                <div id="topWordsContainer" class="text-xs text-slate-600 font-semibold bg-white/80 p-2 rounded-xl border border-sky-100">Parole preferite: <em>Inizia a giocare!</em></div>
-            </div>
+        const allStickersCatalog = [
+            { id: 'st_unicorn', emoji: '🦄', name: 'Unicorno Magico', sound: 'Nitrito magico! Weee!' },
+            { id: 'st_dino', emoji: '🦖', name: 'Amico T-Rex', sound: 'Roarrr! Sono il dinosauro!' },
+            { id: 'st_rocket', emoji: '🚀', name: 'Razzo Spaziale', sound: 'Tre, due, uno... Partenza!' },
+            { id: 'st_rainbow', emoji: '🌈', name: 'Arcobaleno', sound: 'Quanti colori meravigliosi!' },
+            { id: 'st_butterfly', emoji: '🦋', name: 'Farfallina', sound: 'Vola vola leggera!' },
+            { id: 'st_crown', emoji: '👑', name: 'Principessa', sound: 'Sei super bravissima!' },
+            { id: 'st_dolphin', emoji: '🐬', name: 'Delfino Blu', sound: 'Splash! Salto tra le onde!' },
+            { id: 'st_guitar', emoji: '🎸', name: 'Chitarra Rock', sound: 'Plin plon! Viva la musica!' },
+            { id: 'st_lion', emoji: '🦁', name: 'Re Leone', sound: 'Roar! Che grande coraggio!' },
+            { id: 'st_icecream', emoji: '🍦', name: 'Gelato Dolce', sound: 'Gnam gnam, che bontà!' },
+            { id: 'st_star', emoji: '🌟', name: 'Super Stella', sound: 'Brilli come una stellina!' },
+            { id: 'st_teddy', emoji: '🧸', name: 'Orsetto Coccole', sound: 'Un abbraccio morbido morbido!' }
+        ];
 
-            <!-- 2. FOTO DI CASA -->
-            <div class="bg-rose-50 p-4 rounded-2xl border-2 border-rose-200 mb-4">
-                <h3 class="font-bold text-rose-800 mb-1 text-sm">📸 Scheda con Foto di Casa</h3>
-                <p class="text-xs text-slate-600 mb-2">Aggiungi Mamma, Papà, Nonni o il cane nell'Album di Famiglia.</p>
-                <div class="space-y-2">
-                    <label class="w-full bg-white hover:bg-rose-100 text-rose-800 border-2 border-dashed border-rose-300 font-extrabold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer">
-                        <span>📷</span> <span id="familyPhotoLabel">1. Scegli Foto</span>
-                        <input type="file" id="familyPhotoInput" accept="image/*" onchange="handleFamilyPhotoSelect(event)" class="hidden">
-                    </label>
-                    <div id="familyPhotoPreviewWrap" class="hidden flex justify-center"><img id="familyPhotoPreview" src="" alt="Anteprima" class="w-16 h-16 object-cover rounded-2xl border-2 border-rose-400"></div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="familyWordInput" placeholder="Parola (es. Nonna)" class="w-full p-2 rounded-xl border-2 border-rose-200 text-xs bg-white">
-                        <input type="text" id="familySyllablesInput" placeholder="Sillabe (es. NON-NA)" class="w-full p-2 rounded-xl border-2 border-rose-200 text-xs bg-white">
-                    </div>
-                    <button id="familyVoiceRecBtn" onclick="toggleFamilyCardVoiceRec()" class="w-full bg-rose-600 text-white font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5">
-                        <span id="familyVoiceRecIcon">🎙️</span> <span id="familyVoiceRecText">2. Registra Pronuncia (Opzionale)</span>
-                    </button>
-                    <button onclick="saveFamilyCustomCard()" class="w-full bg-[#2B2D42] text-white font-extrabold py-2 rounded-xl text-xs">➕ Salva nell'Album di Famiglia</button>
-                    <div id="familyCardFeedback" class="text-xs font-bold text-center hidden text-emerald-700">Scheda aggiunta!</div>
-                </div>
-                <div id="familyCardsList" class="mt-2 space-y-1.5 max-h-32 overflow-y-auto pt-2 border-t border-rose-200"></div>
-            </div>
+        let unlockedStickers = [];
+        try {
+            const savedSt = JSON.parse(localStorage.getItem('bimbiparla_stickers') || '[]');
+            if (Array.isArray(savedSt)) unlockedStickers = savedSt;
+        } catch (e) {}
 
-            <!-- 3. YOUTUBE -->
-            <div class="bg-gray-50 p-4 rounded-2xl border-2 border-gray-200 mb-4">
-                <h3 class="font-bold text-[#E07A5F] mb-1 text-sm">📺 Video YouTube (TV & Social)</h3>
-                <input type="text" id="ytLinkInput" placeholder="Link YouTube o Shorts..." class="w-full p-2 rounded-xl border-2 border-gray-200 mb-2 text-xs bg-white">
-                <input type="text" id="ytTitleInput" placeholder="Titolo (es. Lucilla - I Colori)" class="w-full p-2 rounded-xl border-2 border-gray-200 mb-2 text-xs bg-white">
-                <button onclick="addYouTubeVideo()" class="w-full bg-[#E07A5F] text-white font-bold py-2 rounded-xl text-xs">Aggiungi Video</button>
-                <div id="ytFeedback" class="text-xs font-bold text-center mt-1 hidden text-emerald-600">Video aggiunto!</div>
-                <div id="ytError" class="text-xs font-bold text-center mt-1 hidden text-red-500">Link non valido.</div>
-                <div id="parentVideoList" class="mt-2 space-y-1.5 max-h-28 overflow-y-auto pt-2 border-t border-gray-200"></div>
-            </div>
+        /* AUDIO MUSICALE DOLCE */
+        let audioCtx = null;
+        const pentatonicFreqs = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
 
-            <!-- 4. VOCI PREMIO -->
-            <div class="bg-emerald-50 p-4 rounded-2xl border-2 border-emerald-200 mb-4">
-                <h3 class="font-bold text-emerald-800 mb-1 text-sm">🎙️ Voci Premio (Mamma, Papà...)</h3>
-                <input type="text" id="voiceLabelInput" placeholder="Chi parla? (es. Mamma: Brava!)" class="w-full p-2 rounded-xl border-2 border-emerald-200 mb-2 text-xs bg-white">
-                <button id="recordBtn" onclick="toggleRecordVoice()" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-2">
-                    <span id="recordBtnIcon">⏺️</span> <span id="recordBtnText">Registra Voce Premio</span>
-                </button>
-                <div id="audioFeedback" class="text-xs font-bold text-center mt-1 hidden text-emerald-700">Voce salvata!</div>
-                <div id="recordedVoicesList" class="mt-2 space-y-1.5 max-h-28 overflow-y-auto pt-2 border-t border-emerald-200"></div>
-            </div>
+        function initAudioContext() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        }
 
-            <!-- 5. TIMER & IMPOSTAZIONI -->
-            <div class="bg-indigo-50 p-4 rounded-2xl border-2 border-indigo-200 mb-4 space-y-2.5">
-                <h3 class="font-bold text-indigo-800 text-sm">🌙 Timer Nanna, Specchio & Sblocchi</h3>
-                <div class="flex gap-2">
-                    <button id="timerBtn0" onclick="setTimer(0)" class="flex-1 bg-indigo-600 text-white font-bold py-2 rounded-xl text-xs ring-2 ring-indigo-400">Spento</button>
-                    <button id="timerBtn10" onclick="setTimer(10)" class="flex-1 bg-white text-indigo-600 border border-indigo-200 font-bold py-2 rounded-xl text-xs">10 Min</button>
-                    <button id="timerBtn20" onclick="setTimer(20)" class="flex-1 bg-white text-indigo-600 border border-indigo-200 font-bold py-2 rounded-xl text-xs">20 Min</button>
-                </div>
-                <div class="flex items-center justify-between bg-white p-2 rounded-xl border border-indigo-100 text-xs">
-                    <span class="font-bold text-slate-700">🪞 Specchio Logopedico</span>
-                    <button id="mirrorSettingBtn" onclick="toggleMagicMirror()" class="bg-slate-200 text-slate-700 font-extrabold px-3 py-1 rounded-lg">OFF</button>
-                </div>
-                <div class="flex items-center justify-between bg-white p-2 rounded-xl border border-indigo-100 text-xs">
-                    <span class="font-bold text-slate-700">🔓 Sblocca tutti gli Episodi & Figurine</span>
-                    <button onclick="unlockAllContentParent()" class="bg-amber-500 text-white font-extrabold px-3 py-1 rounded-lg">Sblocca Tutto</button>
-                </div>
-            </div>
+        function playGentleChime(type = 'bubble') {
+            try {
+                initAudioContext();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                if (type === 'bubble') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    const freq = pentatonicFreqs[Math.floor(Math.random() * pentatonicFreqs.length)];
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 1.35, now + 0.16);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(now); osc.stop(now + 0.32);
+                } else if (type === 'win') {
+                    [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(f, now + idx * 0.08);
+                        gain.gain.setValueAtTime(0.15, now + idx * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.38);
+                        osc.connect(gain); gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.08); osc.stop(now + idx * 0.08 + 0.4);
+                    });
+                } else if (type === 'boing') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(140, now + 0.24);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(now); osc.stop(now + 0.28);
+                }
+            } catch (e) {}
+        }
 
-            <!-- 6. BACKUP -->
-            <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-200">
-                <h3 class="font-bold text-amber-800 mb-2 text-sm">🔄 Esporta / Importa Backup</h3>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="exportAppBackup()" class="bg-amber-500 text-white font-extrabold py-2 rounded-xl text-xs">📤 Esporta</button>
-                    <label class="bg-white text-amber-900 border-2 border-amber-300 font-extrabold py-2 rounded-xl text-xs text-center cursor-pointer">
-                        📥 Importa
-                        <input type="file" id="importBackupInput" accept=".json,application/json" onchange="importAppBackup(event)" class="hidden">
-                    </label>
-                </div>
-                <div id="backupFeedback" class="text-xs font-bold text-center mt-2 hidden text-emerald-700"></div>
-            </div>
-        </div>
-    </div>
+        /* STATISTICHE */
+        let childStats = { wordsHeard: 0, gamesWon: 0, gamesAttempted: 0, wordCounts: {} };
+        try {
+            const s = JSON.parse(localStorage.getItem('bimbiparla_child_stats') || 'null');
+            if (s && typeof s === 'object') childStats = Object.assign(childStats, s);
+            if (!childStats.wordCounts) childStats.wordCounts = {};
+        } catch (e) {}
 
-    <!-- MODALE INSTALLAZIONE PWA -->
-    <div id="iosInstallModal" class="fixed inset-0 z-50 bg-[#2B2D42]/80 backdrop-blur-md hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl p-5 max-w-md w-full shadow-2xl relative">
-            <button onclick="document.getElementById('iosInstallModal').classList.add('hidden')" class="absolute top-4 right-4 text-2xl text-slate-400">✖</button>
-            <div class="text-center mb-3"><div class="text-4xl">📲</div><h2 class="font-display text-xl font-bold text-[#2B2D42]">Installa sul Telefono</h2></div>
-            <div class="space-y-2.5 text-xs text-slate-700 mb-4">
-                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3"><strong>Android (Chrome):</strong> Tocca ⋮ in alto a destra → <em>Aggiungi a schermata Home</em>.</div>
-                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3"><strong>iPhone (Safari):</strong> Tocca <em>Condividi</em> → <em>Aggiungi a Schermata Home</em>.</div>
-            </div>
-            <button onclick="document.getElementById('iosInstallModal').classList.add('hidden')" class="w-full bg-[#E07A5F] text-white font-extrabold py-2.5 rounded-xl text-sm">Ho capito!</button>
-        </div>
-    </div>
-    /* SINTESI VOCALE NATURALE */
+        function saveChildStats() { try { localStorage.setItem('bimbiparla_child_stats', JSON.stringify(childStats)); } catch (e) {} }
+        function recordWordHeard(word) {
+            if (!word) return;
+            childStats.wordsHeard++;
+            childStats.wordCounts[word] = (childStats.wordCounts[word] || 0) + 1;
+            saveChildStats();
+        }
+        function recordGameAttempt(won, word) {
+            childStats.gamesAttempted++;
+            if (won) {
+                childStats.gamesWon++;
+                if (word) childStats.wordCounts[word] = (childStats.wordCounts[word] || 0) + 1;
+                if (childStats.gamesWon > 0 && childStats.gamesWon % 5 === 0) setTimeout(() => triggerGiftBoxModal(), 900);
+            }
+            saveChildStats();
+            updateHeaderProgressBadges();
+        }
+        function updateHeaderProgressBadges() {
+            const st = document.getElementById('headerStickerCount');
+            if (st) st.innerText = unlockedStickers.length;
+            const gw = document.getElementById('mainGamesWonBadge');
+            if (gw) gw.innerText = childStats.gamesWon || 0;
+        }
+
+        /* DATABASE EPISODI */
+        const episodesData = [
+            {
+                id: 'fattoria', icon: '🐮', title: 'La Fattoria dei Versi', color: '#84A98C', type: 'interactive', unlockWins: 0,
+                slides: [
+                    { emoji: '🐮', word: 'Mucca', en: 'Cow', syllables: 'MUU - CCA', sound: 'Muuu!', phrase: 'La mucca mangia l\'erba', question: 'Chi fa Muuu?' },
+                    { emoji: '🐷', word: 'Maiale', en: 'Pig', syllables: 'MA - IA - LE', sound: 'Oink Oink!', phrase: 'Il maiale salta nel fango', question: 'Chi fa Oink Oink?' },
+                    { emoji: '🐔', word: 'Gallina', en: 'Hen', syllables: 'GAL - LI - NA', sound: 'Coccodè!', phrase: 'La gallina fa l\'uovo', question: 'Chi fa Coccodè?' },
+                    { emoji: '🐑', word: 'Pecora', en: 'Sheep', syllables: 'PE - CO - RA', sound: 'Beee!', phrase: 'La pecora ha la lana morbida', question: 'Chi fa Beee?' },
+                    { emoji: '🐶', word: 'Cane', en: 'Dog', syllables: 'CA - NE', sound: 'Bau Bau!', phrase: 'Il cane scodinzola felice', question: 'Chi fa Bau Bau?' },
+                    { emoji: '🐱', word: 'Gatto', en: 'Cat', syllables: 'GAT - TO', sound: 'Miao Miao!', phrase: 'Il gatto fa le fusa', question: 'Chi fa Miao Miao?' }
+                ]
+            },
+            {
+                id: 'colori', icon: '🎈', title: 'I Colori Base', color: '#F4D35E', type: 'interactive', unlockWins: 0,
+                slides: [
+                    { emoji: '🔴', word: 'Rosso', en: 'Red', syllables: 'ROS - SO', sound: 'Rosso!', phrase: 'Rosso come una fragola', question: 'Qual è il colore Rosso?' },
+                    { emoji: '🔵', word: 'Blu', en: 'Blue', syllables: 'B - LU', sound: 'Blu!', phrase: 'Blu come il mare', question: 'Qual è il colore Blu?' },
+                    { emoji: '🟡', word: 'Giallo', en: 'Yellow', syllables: 'GIAL - LO', sound: 'Giallo!', phrase: 'Giallo come il sole', question: 'Qual è il colore Giallo?' },
+                    { emoji: '🟢', word: 'Verde', en: 'Green', syllables: 'VER - DE', sound: 'Verde!', phrase: 'Verde come il prato', question: 'Qual è il colore Verde?' }
+                ]
+            },
+            {
+                id: 'prime_parole', icon: '🍼', title: 'Prime Parole di Casa', color: '#E07A5F', type: 'interactive', unlockWins: 0,
+                slides: [
+                    { emoji: '👩', word: 'Mamma', en: 'Mommy', syllables: 'MA - MMA', sound: 'Ciao Mamma!', phrase: 'La Mamma ti abbraccia', question: 'Dov\'è la Mamma?' },
+                    { emoji: '👨', word: 'Papà', en: 'Daddy', syllables: 'PA - PÀ', sound: 'Ciao Papà!', phrase: 'Il Papà gioca con te', question: 'Dov\'è il Papà?' },
+                    { emoji: '💧', word: 'Acqua', en: 'Water', syllables: 'AC - QUA', sound: 'Glu Glu!', phrase: 'Bevo l\'acqua fresca', question: 'Cosa beviamo?' },
+                    { emoji: '🍝', word: 'Pappa', en: 'Food', syllables: 'PA - PPA', sound: 'Buona la pappa!', phrase: 'Mangio la pappa buona', question: 'Cosa mangiamo?' },
+                    { emoji: '🧸', word: 'Nanna', en: 'Sleep', syllables: 'NAN - NA', sound: 'Sshh... Nanna', phrase: 'Faccio la nanna', question: 'Chi fa la nanna?' }
+                ]
+            },
+            {
+                id: 'veicoli', icon: '🚂', title: 'I Veicoli in Viaggio', color: '#38BDF8', type: 'interactive', unlockWins: 0,
+                slides: [
+                    { emoji: '🚂', word: 'Treno', en: 'Train', syllables: 'TRE - NO', sound: 'Ciuf Ciuf!', phrase: 'Il treno corre sui binari', question: 'Chi fa Ciuf Ciuf?' },
+                    { emoji: '🚗', word: 'Auto', en: 'Car', syllables: 'AU - TO', sound: 'Brum Brum!', phrase: 'L\'auto viaggia sulla strada', question: 'Chi fa Brum Brum?' },
+                    { emoji: '🚒', word: 'Pompieri', en: 'Fire truck', syllables: 'POM - PIE - RI', sound: 'Nino Nino!', phrase: 'I pompieri spengono il fuoco', question: 'Chi fa Nino Nino?' },
+                    { emoji: '✈️', word: 'Aereo', en: 'Airplane', syllables: 'A - E - REO', sound: 'Vola alto!', phrase: 'L\'aereo vola nel cielo', question: 'Chi vola nel cielo?' }
+                ]
+            },
+            {
+                id: 'routine_giorno', icon: '🪥', title: 'Le Routine del Giorno', color: '#F4A261', type: 'interactive', unlockWins: 0,
+                slides: [
+                    { emoji: '🪥', word: 'Dentini', en: 'Brush teeth', syllables: 'DEN - TI - NI', sound: 'Zac zac!', phrase: 'Lavo i dentini', question: 'Cosa usiamo per i dentini?' },
+                    { emoji: '🛁', word: 'Bagnetto', en: 'Bath time', syllables: 'BA - GNET - TO', sound: 'Splash!', phrase: 'Faccio il bagnetto', question: 'Dove facciamo splash?' },
+                    { emoji: '👟', word: 'Scarpe', en: 'Shoes', syllables: 'SCAR - PE', sound: 'Metto le scarpine!', phrase: 'Metto le scarpe', question: 'Cosa mettiamo ai piedini?' },
+                    { emoji: '📖', word: 'Favola', en: 'Storybook', syllables: 'FA - VO - LA', sound: 'C\'era una volta...', phrase: 'Leggiamo un libro', question: 'Cosa leggiamo insieme?' }
+                ]
+            },
+            {
+                id: 'numeri', icon: '🔢', title: 'I Numeri (1 - 5)', color: '#A8DADC', type: 'interactive', unlockWins: 0,
+                slides: [
+                    { emoji: '1️⃣', word: 'Uno', en: 'One', syllables: 'U - NO', sound: 'Uno!', phrase: 'Un sole nel cielo', question: 'Qual è il numero Uno?' },
+                    { emoji: '2️⃣', word: 'Due', en: 'Two', syllables: 'DU - E', sound: 'Due!', phrase: 'Due manine', question: 'Qual è il numero Due?' },
+                    { emoji: '3️⃣', word: 'Tre', en: 'Three', syllables: 'T - RE', sound: 'Tre!', phrase: 'Tre stelline', question: 'Qual è il numero Tre?' },
+                    { emoji: '4️⃣', word: 'Quattro', en: 'Four', syllables: 'QUAT - TRO', sound: 'Quattro!', phrase: 'Quattro ruote', question: 'Qual è il numero Quattro?' },
+                    { emoji: '5️⃣', word: 'Cinque', en: 'Five', syllables: 'CIN - QUE', sound: 'Cinque!', phrase: 'Batti il cinque!', question: 'Qual è il numero Cinque?' }
+                ]
+            },
+            {
+                id: 'dinosauri_segreti', icon: '🦕', title: 'Il Mondo dei Dinosauri', color: '#10B981', type: 'interactive', unlockWins: 5,
+                slides: [
+                    { emoji: '🦕', word: 'Dinosauro', en: 'Dinosaur', syllables: 'DI - NO - SAU - RO', sound: 'Bum Bum!', phrase: 'Il dinosauro mangia le foglie', question: 'Chi ha il collo lungo?' },
+                    { emoji: '🦖', word: 'T-Rex', en: 'T-Rex', syllables: 'TI - REX', sound: 'Roarrr!', phrase: 'Il T-Rex fa un grande ruggito', question: 'Chi fa Roarrr?' },
+                    { emoji: '🥚', word: 'Uovo', en: 'Egg', syllables: 'UO - VO', sound: 'Toc toc!', phrase: 'L\'uovo si schiude', question: 'Cosa fa Toc Toc?' },
+                    { emoji: '🌋', word: 'Vulcano', en: 'Volcano', syllables: 'VUL - CA - NO', sound: 'Puf!', phrase: 'Il vulcano fa fumo', question: 'Qual è il vulcano?' }
+                ]
+            }
+        ];
+
+        let familyCustomCards = [];
+        try {
+            const sf = JSON.parse(localStorage.getItem('bimbiparla_family_cards') || '[]');
+            if (Array.isArray(sf)) familyCustomCards = sf;
+        } catch (e) {}
+
+        function syncFamilyEpisodeInData() {
+            const idx = episodesData.findIndex(e => e.id === 'album_famiglia');
+            const slides = familyCustomCards.length > 0 ? familyCustomCards : [{ emoji: '👨‍👩‍👧', word: 'Famiglia', syllables: 'FA - MI - GLIA', sound: 'Mamma e Papà!' }];
+            const ep = { id: 'album_famiglia', icon: '📸', title: 'Album di Famiglia', color: '#EC4899', type: 'interactive', unlockWins: 0, slides };
+            if (idx > -1) episodesData[idx] = ep; else episodesData.unshift(ep);
+        }
+        syncFamilyEpisodeInData();
+
+        try {
+            const savedYt = JSON.parse(localStorage.getItem('bimbiparla_custom_yt') || '[]');
+            if (Array.isArray(savedYt)) savedYt.forEach(v => { if (v && v.ytId && !episodesData.some(e => e.id === v.id)) episodesData.push(v); });
+        } catch (e) {}
+        /* SINTESI VOCALE NATURALE */
         let bestItalianVoice = null, bestEnglishVoice = null;
         function loadVoices() {
             if (!('speechSynthesis' in window)) return;
